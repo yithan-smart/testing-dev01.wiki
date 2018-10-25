@@ -1,0 +1,1 @@
+Before running a simulation for any model, please make sure to check if all input data are updated and in the right formats. Detailed check-lists for all models can be found [here](https://drive.google.com/open?id=1gg1NZYsSXsFLfNj4JFHHhXaIphLY2d9i).

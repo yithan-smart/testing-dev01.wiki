@@ -1,0 +1,1 @@
+1	Preschool2	Primary3	Secondary4	Post Secondary (JC/CI/ITE)5	Polytechnic6	University7	International school8	Private school9	Special education school10	Others (eg pte study at home,Home Study)11	not a full time student

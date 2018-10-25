@@ -1,0 +1,1 @@
+1	Employed Full-time2	Employed Part-time3	Self-employed4	Full time student5	Homemaker6	Retired7	Unemployed8	National service9	Voluntary worker10	Domestic worker11	12	Other

@@ -1,0 +1,81 @@
+<center><font size="+3">Road Network classes</font></center>
+
+== Normative statement ==
+
+If any text on this page contradicts the text in the SimMobility Documentation ([http://172.18.127.157/simmob/doxy/ Coding Manual]),
+then the text in the SimMobility Documentation supersedes the text on this page.
+
+The text on this page was written before or even during coding.  However the design may have
+tweaked during coding and yet the text on this page was not updated.  Therefore the Doxygen
+comments in the source code should be considered "more" normative than this page.
+
+== Elements of a Traffic System ==
+A Traffic System, in a generic view, is similar to a graph referred to as '''Road Network''' where edges represent the road/path between a trip's source and destination('''Nodes'''). Moreover there are traffic specific items('''Road Items''') like Traffic Signals, Crossings, Toll facilities, Parking Slots etc located on this ''Road Network''. Finally there are Vehicles and pedestrians travelling through this traffic system.
+
+link: todo
+
+== Top-Level ==
+<p align="center">
+  <img src="images/top_level_road.png" alt="framework image" />
+</p>
+
+
+Notes on specific class items:
+* '''RoadNetwork::nodes/links''' &mdash; Currently, the Road Network stores all Links globally. A Link is a portion of roadway between two Intersections or Roundabouts (called "MultiNodes"). The nodes which join Road Segments (see later section) are not considered MultiNodes. Each set of Nodes can be retrieved with a "get" function. The function "locateNode()" is a crude means of finding the nearest node in a network. It will eventually be replaced by functionality in the Street Directory.
+* '''ParkingLot::entrance/exit''' &mdash; Each Parking Lot has at least one Road Segment which starts at that Parking Lot's entrance and extends to the center of that lot. For small Parking Lots, this Road Segment is bi-directional and represents the entrance and exit to that lot. Larger (more complex) parking garages may have several single-directional segments that function as street entrances and exits. These Road Segments are used to queue up traffic entering and leaving the Parking Lot. 
+* '''ParkingLot::start/end_of_charing_period''' &mdash; These times are encoded as <code>hour * 100 + minutes</code>.  For example, 8:30 AM will be represented as 830 and 10:00 PM (or 22:00) as 2200.  Parking is free outside of this period.  
+* '''ParkingLot::grace_period_in_minutes''' &mdash; No fee is imposed if the vehicle leaves before the end of the grace period.
+
+== Under Discussion ==
+<p align="center">
+  <img src="images/under_discussion.png" alt="framework image" />
+</p>
+
+== Nodes and Intersections  ==
+<p align="center">
+  <img src="images/nodes_and_intersection.png" alt="framework image" />
+</p>
+
+
+Notes about class items:
+* '''Point2D::xPos/yPos''' &mdash; Point2D is an immutable class; once it's created, its position cannot be changed.
+* '''UniNode/MultiNode::getRoadSegments''' &mdash; A UniNode will always contain 2 to 4 Road Segments, while a MultiNode can manage any number of Road Segments. The number of Nodes referenced by any Segment in a UniNode is exactly 3. 
+* '''UniNode/MultiNode::getOutgoingLane(s)''' &mdash; This function returns the Lane(s) which exist at the given Node when approaching on the "from" lane. For UniNodes, there will always be exactly one "to" Lane. 
+
+
+[[User:Sethhetu|Sethhetu]]: The UniNode and MultiNode classes work well in the current code, but require dynamic casting. If anyone has any suggestions on how to avoid this....
+
+== Road Items ==
+
+The class hierarchies are shown first, followed by the class details.
+<p align="center">
+  <img src="images/road items.png" alt="framework image" />
+</p>
+
+[[User:Sethhetu|Sethhetu]]: Traversable items seems the simplest way to solve the Point/Node problem. Please see the code comments of the Traversable class for some more thoughts on this.
+
+<p align="center">
+  <img src="images/roaditems2.png" alt="framework image" height="400" width="400"/>
+</p>
+
+[[User:Sethhetu|Sethhetu]]: translateRawLaneID() is still not properly defined because we have not specified how lanes will appear to be numbered (in the API) to Agents travelling in X direction on an X-directional RoadSegment.
+
+
+Notes about class items:
+* '''Pavement::polyline''' &mdash; This is defined as the set of points passing through the ''middle of the median'' of a road segment, from start to end and including the start and end points. (The former is so that bidirectional roads' polylines line up with single-directional ones even when zoomed out. The latter is so that lane polylines are consistent with the median polyline.) 
+* '''RoadSegment::lanePolylines_cached''' &mdash; The polylines for each lane are computed once and then cached. (They may also be precomputed, and may even be manually specified if required.) By definition, a lane's polyline passes through the middle (width/2) of each lane.
+
+== Helper/Builder Methods ==
+
+Several classes contain methods (usually static) which are used to help build objects of that class via alternative means. For example, instead of specifying a Pavement's polyline directly, one can interpolate it given the "center" and "bulge" attributes of an arc, plus the desired length of each discrete segment. 
+
+These methods are listed here, since they represent optional construction techniques.
+
+<p align="center">
+  <img src="images/helper_builders.png" alt="framework image" />
+</p>
+
+
+== The road network editor ==
+
+The road network editor uses an alternative set of data structures for the road network.  This alternative set is described in [[The road network editor's data structures]].

@@ -1,0 +1,28 @@
+== Traffic Information System ==
+
+The diagram below is a clickable image map; scattered around the diagram are links to other Wiki
+pages or to the SimMobility Doxygen documentation.  Move your mouse around the diagram to find the
+links.  Note that each block in the diagram may have more than one link.
+
+<p align="center">
+  <img src="images/800px-7_Traffic_Information_System.png" alt="framework image" height="400" width="400"/>
+</p>
+
+When editing this page: If you wish to add more links to the image map, upload
+[[Media:7_Traffic_Information_System.png|Traffic Information System]] to the
+[http://www.maschek.hu/imagemap/imgmap| Free Online Image Map Editor].  On that webpage, set the
+"Output" pulldown menu to "Wiki imagemap".  To find the co-ordinates of the rectangle, move the
+mouse to one corner and click the left button.  Move the mouse to the other diagonally opposite
+corner and click the left button again.  Copy the co-ordinates shown in the "Code" section to this
+page.
+
+{| border="1" cellpadding="4"
+|-
+! Previous page
+! Table of Contents
+! Next page
+|-
+| [[Traffic Control System]]
+| [[Short Term Simulator]]
+| [[Transit Block Diagram]]
+|}

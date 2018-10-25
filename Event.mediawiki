@@ -1,0 +1,335 @@
+== Description ==
+<br />
+An '''EventManager''' in ''SimMobility'' is an entity that allows agents to register for events, which are well-defined occurrences such as the arrival at a node, the passage of a certain amount of time, or communication from another agent. When an event occurs, the agent is informed of this event. Most event managers lie somewhere between the agent system and the simulation backend (Workers, Confluxes, the Aura 
+Manager). For now, we shall consider time-based events, since these are the most essential type of event.
+
+The current implementation of the '''EventManager''' is a specialization of the '''Publisher-Subscriber''' design pattern. In addition, it has capabilities for time events during the simulation based on the simulation time. For that reason, this wiki starts to explain the implementation of the '''Publisher-Subscriber''' design pattern inside of ''SimMobility'' platform.
+<br />
+<br />
+== Publisher-Subscriber design pattern ==
+<br />
+'''Publish-Subscriber''' is design pattern derived from the well-known '''Observer''' design pattern. 
+Normally, it is useful when it is necessary to have software components which are capable to produce events and notify subscribers when an event is fired. 
+
+Figure 1, shows how these components behave.
+<br />
+<br />
+<p align="center">
+  <img src="images/PS-Diagram.png" alt="framework image" />
+</p> 
+<center>
+'''Figure 1''' -  Publish-Subscribe sequence diagram.
+</center>
+<br />
+<br />
+Figure 2, shows the class diagram of the current implementation. This implementation has some modifications compared with original definition, but the behavior still the same.
+
+Basically the main different is that this implementation supports events for different contexts. This is useful when it is necessary to use a global event manager.
+<br />
+<br />
+<p align="center">
+  <img src="images/Publisher-Subscriber.png" alt="framework image" />
+</p> 
+<center>
+'''Figure 2''' -  Publish-Subscribe class diagram.
+</center>
+<br />
+<br />
+== How to use it ==
+<br />
+1- Check requirements and understand if this pattern is the one that you are looking for.<br />
+2- Identify the roles inside the code. ''Who is the Publisher'' and ''Who is the Subscriber''. This is very important before you start coding.<br />
+3- Identify the events that are necessary to publish.<br />
+4- Start the implementation:<br /> 
+:4.1- Create EventArgs specializations for events. Notice, that is '''very important''' to declare your event type using '''DECLARE_CUSTOM_CALLBACK_TYPE'''. This will allow you to have handlers for your specific type to avoid type casting.
+<br />
+<blockquote>
+<font size="3">
+<source lang="cpp">
+//HPP
+#pragma once
+#include "event/args/EventArgs.hpp"
+#include "event/EventListener.hpp"
+
+namespace sim_mob {
+
+    namespace my_namespace {
+
+        DECLARE_CUSTOM_CALLBACK_TYPE(MyEventArgs)
+        class MyEventArgs : public sim_mob::event::EventArgs{
+        public:
+            MyEventArgs(int data);
+            MyEventArgs(const MyEventArgs& orig);
+            virtual ~MyEventArgs();
+            const int GetData() const;
+        private:
+            int data;
+        };
+    }
+}
+
+//CPP
+#include "MyEventArgs.hpp"
+
+using namespace sim_mob::my_namespace;
+using sim_mob::event::EventArgs;
+
+MyEventArgs::MyEventArgs(int data)
+: data(data) {
+}
+
+MyEventArgs::MyEventArgs(const MyEventArgs& source)
+: data(data.data) {
+}
+
+MyEventArgs::~MyEventArgs() {
+}
+
+const int MyEventArgs::GetData() const {
+    return data;
+}
+</source>
+</font>
+</blockquote>
+<br />
+:4.2- Create EventPublisher specialization:
+::4.2.1- Register events using ''RegisterEvent()'' method.
+::4.2.1- Identify where it is necessary to fire each event and call the method ''Publish()''.
+<br />
+<blockquote>
+<font size="3">
+<source lang="cpp">
+//HPP
+#pragma once
+#include "event/EventPublisher.hpp"
+
+namespace sim_mob {
+    
+    namespace my_namespace {
+	
+        // Event Ids
+    	enum MyEvents {
+    	     EV_ADDED   = 10000,
+             EV_REMOVED = 10001
+    	};
+
+        class MyEventPublisher : public sim_mob::event::EventPublisher {
+        public:
+            MyEventPublisher();
+            virtual ~MyEventPublisher();
+
+	   /**
+	    * Adds the given item on the beginning of the list 
+	    * and fires an event with added item.
+	    */
+            void Add(int item);
+			
+	    /**
+	     * Removes the last item of the list 
+	     * and fires an event with removed item.
+             */
+	    void Remove();
+
+        private:
+            std::vector<int> data;
+        };
+    }
+}
+
+//CPP
+#include "EventManager.hpp"
+#include "MyEventArgs.hpp"
+
+using namespace sim_mob::event;
+using namespace sim_mob::my_namespace;
+using std::vecotr;
+
+MyEventPublisher::MyEventPublisher() {
+    RegisterEvent(EV_ADDED);
+    RegisterEvent(EV_REMOVED);
+}
+
+MyEventPublisher::~MyEventPublisher() {
+    UnRegisterEvent(EV_ADDED);
+    UnRegisterEvent(EV_REMOVED);
+}
+
+void MyEventPublisher::Add(int item) {
+    data.insert(data.begin(), item);
+    //notify all subscribers about added item.
+    Publish(EV_ADDED, MyEventArgs(item));
+}
+
+void MyEventPublisher::Remove() {
+    int item = data.back();
+    data.pop_back();
+    //notify all subscribers about this the deleted item.
+    Publish(EV_REMOVED, MyEventArgs(item));
+}
+</source>
+</font>
+</blockquote>
+<br />
+:4.3- Create EventListener specialization.
+::4.3.1- Create a specific handler for each event or use the generic method ''OnEvent()'', but using the last one it is necessary to do type cast to get the specific ''EventArgs'' that the subscriber is expecting.
+::4.3.2- Identify the right places to unsubscribe the Subscriber.
+<br />
+<blockquote>
+<font size="3">
+<source lang="cpp">
+//HPP
+#pragma once
+#include "event/EventListener.hpp"
+#include "MyEventArgs.hpp"
+#include "MyEventPublisher.hpp"
+
+namespace sim_mob {
+
+    namespace my_namespace {
+
+        class MyEventListener : public sim_mob::event::EventListener {
+        public:
+            MyEventListener(MyEventPublisher& publisher);
+            virtual ~MyEventListener();
+        private:
+            /**
+             * Handles MyPublisher events.
+             * @param id of the event.
+             * @param sender of the event.
+             * @param args of the event.
+             */
+            void OnAction(event::EventId id, event::EventPublisher* sender,
+                    const MyEventArgs& args);
+        };
+    }
+}
+
+//CPP
+#include <cmath>
+#include "MyEventListener.hpp"
+
+using namespace sim_mob::my_namespace;
+using namespace sim_mob::event;
+
+MyEventListener::MyEventListener(MyEventPublisher& publisher){
+    // Subscribes MyEventPublisher events.
+    publisher.Subscribe(MyEventPublisher::EV_ADDED, this,
+            CALLBACK_HANDLER(MyEventArgs, MyEventListener::OnAction));
+    publisher.Subscribe(MyEventPublisher::EV_REMOVED, this,
+            CALLBACK_HANDLER(MyEventArgs, MyEventListener::OnAction));
+}
+
+MyEventListener::~MyEventListener() {
+}
+
+void MyEventListener::OnAction(EventId id, EventPublisher* sender,
+        const MyEventArgs& args) {
+    switch (id) {
+        case MyEventPublisher::EV_ADDED:
+        {
+            LogOut("Added item: " << args.GetData() << endl);
+            break;
+        }
+        case MyEventPublisher::EV_REMOVED:
+        {
+            LogOut("Removed item: " << args.GetData() << endl);
+            break;
+        }
+        default:break;
+    }
+	
+    /*NOTE: DO NOT UnSubscribe events while your are handling events. It is not a safe operation.*/
+}
+</source>
+</font>
+</blockquote>
+<br />
+'''Attention:''' do not '''unsubscribe''' a ''Subscriber'' while you are processing an event this is not a safe operation.
+<br />
+<br />
+== Event Manager ==
+<br />
+Figure 3 shows the class diagram for the '''EventManager'''. Basically, it is a specialization of '''EventPublisher''' but with the following new capabilities:
+:1- Internal simulation time that can be updated using the method ''Update()''.
+:2- Each time that the method ''Schedule()'' is called, internally the '''EventManager''' creates a temporal window that will expire at given '''target''' time. Subscribers can subscribe to the following defined events:
+::2.1 - Window Started.
+::2.2 - Window Expired.
+<br />
+<br />
+<p align="center">
+  <img src="images/Events-EventManager.png" alt="framework image" />
+</p> 
+<center>
+'''Figure 3''' -  EventManager class diagram.
+</center>
+<br />
+<br />
+The following code snippet, is an example of the '''WakeUp''' process using the '''EventManager'''. 
+<br />
+<blockquote>
+<font size="3">
+<source lang="cpp">
+//HPP
+#pragma once
+#include "event/EventManager.hpp"
+
+namespace sim_mob {
+
+    namespace my_namespace {
+
+        class MyEventListener : public sim_mob::event::EventListener {
+        public:
+            MyEventListener(sim_mob::event::EventManager& evManager);
+            virtual ~MyEventListener();
+        private:
+            /**
+             * Handles the expire window event to simulate the WakeUp process.
+             * @param id of the event.
+             * @param ctx context of the event.
+             * @param sender EventManager responsible for the fired event.
+             * @param args {@link EM_EventArgs} instance.
+             */
+           void OnWakeUp(event::EventId id, event::Context ctx,
+                    event::EventPublisher* sender, const event::EM_EventArgs& args);
+        };
+    }
+}
+
+//CPP
+#include "MyEventListener.hpp"
+
+using namespace sim_mob::my_namespace;
+using namespace sim_mob::event;
+
+MyEventListener::MyEventListener(EventManager& evManager){
+    //Wake up me at 100th tick.
+    evManager.Schedule(100, this,
+    CONTEXT_CALLBACK_HANDLER(EM_EventArgs,MyEventListener::OnWakeUp));
+	
+    /*NOTE: Do not unsubscribe time events.They are automatically unregistered when windows expires.*/
+}
+
+MyEventListener::~MyEventListener() {
+}
+
+void MyEventListener::OnWakeUp(EventId id, Context ctx, EventPublisher* sender,
+        const EM_EventArgs& args) {
+    switch (id) {
+        case sim_mob::event::EM_WND_EXPIRED:
+        {
+            LogOut("AWOKE." << endl);
+            break;
+        }
+        default:break;
+    }
+}
+</source>
+</font>
+</blockquote>
+<br />
+'''Attention:''' do not '''unsubscribe''' ''time events'' because they are automatically unsubscribed when a window expires.
+<br />
+<br />
+== Related Files ==
+<br />
+[[File:Event Manager Specs SimMobility.pdf]]

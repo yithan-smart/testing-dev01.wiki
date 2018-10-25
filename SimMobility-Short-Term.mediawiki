@@ -1,0 +1,2445 @@
+{{header
+ | title      = 
+ | author     = "Lima Azevedo, Carlos; Zhiyong, Weng; Deshmukh, Neeraj; Balakumar Marimuthu
+ | year       = 2015
+ | notes      = "In this draft document, SimMobility ST modelling logic, structure and components are described.
+The current version (2.0) aims at updating the SimMobility ST code with the latest MITSIM version, which accounts for the developments described in detail in the listed references."
+ | categories = 
+ | portal     = 
+}}
+
+
+<span>SimMobility Short-Term Simulator</span>
+
+<span>Modeller Manual - Driving Behaviour</span>
+
+<span></span>
+
+<span></span>
+
+<span></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c102" rowspan="1" colspan="1" |
+<span class="c31">Version:</span>
+| class="c74" rowspan="1" colspan="1" |
+<span class="c31">2.0</span>
+|- class="c10"
+| class="c102" rowspan="1" colspan="1" |
+<span class="c31">Date:</span>
+| class="c74" rowspan="1" colspan="1" |
+<span class="c31">26/05/2014</span>
+|- class="c10"
+| class="c102" rowspan="1" colspan="1" |
+<span class="c31">Authors:</span>
+| class="c74" rowspan="1" colspan="1" |
+<span class="c31">Lima Azevedo, Carlos</span>
+
+<span class="c31">Zhiyong, Weng</span>
+
+<span class="c64 c85">Deshmukh, </span><span>Neeraj</span>
+
+<span class="c31"></span>
+
+<span class="c31"></span>
+|}
+
+<span></span>
+
+<span>In this draft document, SimMobility ST modelling logic, structure and components are described.</span>
+
+<span>The current version (2.0) aims at updating the SimMobility ST code with the latest MITSIM version, which accounts for the developments described in detail in the references listed in section </span><span class="c25">[#h.oy7chb9x4h7s 7]</span><span>.</span>
+
+<span></span>
+
+<span></span>
+
+<span></span>
+
+<span></span>
+
+<span></span>
+
+<span></span>
+
+<span></span>
+
+<span></span>
+
+<span></span>
+
+<span class="c60 c96 c99">Table of contents</span>
+
+<span class="c42"></span>
+
+<span class="c7">[#h.74g64m4dp27 1. Introduction]</span>
+
+<span class="c7">[#h.u3n9h9ep73xn 2. Travel Demand]</span>
+
+<span class="c7">[#h.yqboxq9wflw6 3. Agents Movements]</span>
+
+<span class="c7">[#h.vm3s07r5o8aj 4. Reaction Time]</span>
+
+<span class="c7">[#h.pfae9ebsivhp 5. Acceleration Model]</span>
+
+<span class="c7">[#h.bfqyvw5wwa02 5.1. Acceleration Decision]</span>
+
+<span class="c7">[#h.h7qlgog7osiv 5.2. Acceleration Regimes Description]</span>
+
+<span class="c7">[#h.95mry3p8wtj 5.2.1. Maximum Acceleration]</span>
+
+<span class="c7">[#h.33x2ptjzlsz6 5.2.2. Acceleration when merging]</span>
+
+<span class="c7">[#h.az3ues8l4cqh 5.2.3. Acceleration when approaching a Â traffic light]</span>
+
+<span class="c7">[#h.sbfy38viktz2 5.2.4. Acceleration when Yielding]</span>
+
+<span class="c7">[#h.hriaddw7rbrq 5.2.5. Acceleration when waiting to exit lane]</span>
+
+<span class="c7">[#h.p7jazgkn3rn8 5.2.6. Acceleration when waiting for nex lane]</span>
+
+<span class="c7">[#h.loch36z7rep 5.2.7. Acceleration when there is a lane drop]</span>
+
+<span class="c7">[#h.7j3gybmf2idx 5.2.8. Target Gap accelerations]</span>
+
+<span class="c7">[#h.vyj4jm933bno 5.2.9. Acceleration when approaching Â (non-signalized) intersections]</span>
+
+<span class="c7">[#h.2rx5ebcd2lf6 5.2.10. Accelerations based on the front headway]</span>
+
+<span class="c7">[#h.t1d2o7d9qjpf 5.3. Auxiliary functions]</span>
+
+<span class="c7">[#h.44ptqryr0xvy 5.3.1. Emergency deceleration]</span>
+
+<span class="c7">[#h.dloeenqcrvnp 5.3.2. CF - Car-following rate]</span>
+
+<span class="c7">[#h.ruh7f3ukfisy 5.3.3. FF - Free flow acceleration rate]</span>
+
+<span class="c7">[#h.sv6gfppfss7v 5.3.4. FF-CF Mixed acceleration]</span>
+
+<span class="c7">[#h.fljocode9dkl 5.3.5. Merging area Check]</span>
+
+<span class="c7">[#h.v5qjek1oq968 5.3.6. Check for front vehicle constraint in merging areas]</span>
+
+<span class="c7">[#h.j1ag1lyq0b00 5.3.7. Deceleration to Stop]</span>
+
+<span class="c7">[#h.1xqlt8ito9wy 5.3.8. Deceleration to Target Speed]</span>
+
+<span class="c7">[#h.oeltstdy5ycc 5.3.9. Acceleration to create gaps]</span>
+
+<span class="c7">[#h.vlgr2i7bcusp 5.4. Acceleration Parameters Definition]</span>
+
+<span class="c7">[#h.4cfs9j55rlio 5.4.1. Car-following model parameters]</span>
+
+<span class="c7">[#h.73qs2io5vvaa 5.4.2. Target gap acceleration parameters]</span>
+
+<span class="c7">[#h.n9x82xmtx29 5.4.3. Acceleration thresholds]</span>
+
+<span class="c7">[#h.5iyfstswovg8 5.4.4. Headway thresholds]</span>
+
+<span class="c7">[#h.wjgr8pktfrmu 5.4.5. Traffic signal response parameters]</span>
+
+<span class="c7">[#h.d32hxapu837s 5.4.6. Reaction time parameters]</span>
+
+<span class="c7">[#h.mjgzqne2q1f8 5.4.7. Desired speed parameters]</span>
+
+<span class="c7">[#h.q9g5gxrrm85c 5.4.8. Visibility parameters]</span>
+
+<span class="c7">[#h.rlb9qyi82zjw 6. Lane Changing Models]</span>
+
+<span class="c7">[#h.29qwief0k4o3 6.1. Vehicle state and regime variables]</span>
+
+<span class="c7">[#h.hhiat9vzz0wo 6.1.1. Status variable]</span>
+
+<span class="c7">[#h.6fdb7siny4et 6.1.2. Internal Flags]</span>
+
+<span class="c7">[#h.ifk03ugyn0v8 6.2. Lane Choice Model]</span>
+
+<span class="c7">[#h.zm80v2z6wes 6.2.1. LC model with NO-predefined path]</span>
+
+<span class="c7">[#h.w58p69e1a5dv 6.2.2. LC model with predefined path]</span>
+
+<span class="c7">[#h.a7bnqip5dy9c 6.2.2.1. LC with mandatory status]</span>
+
+<span class="c7">[#h.smhy1xlffeu7 6.2.2.2. LC without mandatory status]</span>
+
+<span class="c7">[#h.q7i3f5832kqr 6.3. Executing the lane change]</span>
+
+<span class="c7">[#h.240tv41v9jj8 6.4. Auxiliary Functions]</span>
+
+<span class="c7">[#h.t72q6wfunusn 6.4.1. Lane Utility functions]</span>
+
+<span class="c7">[#h.zbgi2rv31aw8 6.4.2. Event detection function]</span>
+
+<span class="c7">[#h.sd8rgmr6bwmw 6.4.3. Check for nosing feasibility]</span>
+
+<span class="c7">[#h.ec7hgd2n0z07 6.4.4. Willingness to yield]</span>
+
+<span class="c7">[#h.z6r7f4vaj4gd 6.4.5. Nosing probability]</span>
+
+<span class="c7">[#h.b0cop73x7w33 6.5. Gap Model]</span>
+
+<span class="c7">[#h.cnx0ki2arw6x 6.5.1. Target gap choice]</span>
+
+<span class="c7">[#h.u9s60ylva9u 6.5.2. Critical Gaps]</span>
+
+<span class="c7">[#h.bsq25gwd1on2 6.6. Lane changing Parameters]</span>
+
+<span class="c7">[#h.9minpiql99ba 6.6.1. General lane change parameters]</span>
+
+<span class="c7">[#h.ydzidlz7o0pn 6.6.2. Look ahead distance parameters]</span>
+
+<span class="c7">[#h.1uqy2c78yzk3 6.6.3. Lane utility model parameters]</span>
+
+<span class="c7">[#h.f641t4saz5re 6.6.4. Critical gap model parameters parameters definition]</span>
+
+<span class="c7">[#h.ivip95z3r29i 6.6.5. Target gap model parameters]</span>
+
+<span class="c7">[#h.uilxjcuendk1 6.6.6. Nosing and yielding parameters]</span>
+
+<span class="c7">[#h.ybijjape7qbu 7. Intersection Behaviour]</span>
+
+<span class="c7">[#h.981zwd5qi85l 8. Route choice model]</span>
+
+<span class="c7">[#h.8can279rzgha 9. Other parameters]</span>
+
+<span class="c7">[#h.oy7chb9x4h7s 10. References]</span>
+
+<span></span>
+
+----
+
+<span></span>
+
+= <span>1. Introduction</span> =
+
+<span>"In SimMobility short term simulator a microscopic traffic simulator is developed to model the traffic in the network and represent the real world". The traffic flow and network elements are represented at a level of detail sufficient to capture the sensitivity of vehicular flow to real-time control and route guidance and to simulate the surveillance system that supports dynamic traffic management. The model is designed to replicate traffic flow as accurately as possible." </span><span class="c25">[#id.hlwrfqcieou0 [1] ]</span>
+
+<span></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c40"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">NOTE</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c72 c64 c42">MISSING: Text on the general structure of SimMobility</span>
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">PRIORITY</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c8">2</span>
+|}
+
+<span class="c12"></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c113"
+| class="c79" rowspan="1" colspan="1" |
+<span class="c41">NOTE:</span><span class="c42">Â Regarding the formatting of this document, the file names, variable names and pieces of code from the SimMobility ST simulator are represented in </span><span class="c13">light blue</span><span class="c42">Â background</span><span class="c42">. In </span><span class="c48">orange</span><span class="c42">Â is the (equivalent) MITSIMLab original code.</span>
+|}
+
+<span class="c12"></span>
+
+= <span>2</span><span>. </span><span>Travel Demand</span> =
+
+<span></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c40"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">NOTE</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c64 c42 c72">MISSING: Explain the travel demand in SimMobility</span>
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">PRIORITY</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c8">1</span>
+|}
+
+<span class="c12"></span>
+
+<span class="c12"></span>
+
+= <span>3</span><span>. Agents Movements</span> =
+
+<span>The generic vehicle movements in SimMobility Short Term (ST) simulator is based the MIcroscopic Traffic SIMulator (MITSIM) that was developed in the 90s for modeling traffic flows in networks involving advanced traffic control and route guidance systems at the Massachusetts Institute of Technology </span><span class="c25">[#id.y4y2bl7h4yai [5]]</span><span>. The driving behaviour model of MITSIM was then enhanced by several authors to account for complex behaviors and different vehicle interactions </span><span class="c25">[#id.hlwrfqcieou0 [1]]</span><span>, </span><span class="c25">[#id.35m7t3bwfi0i [2]]</span><span>, </span><span class="c25">[#id.odthqjem2amx [3]]</span><span>Â and </span><span class="c25">[#id.cbc32jv3k1xq [4]]</span><span>. </span>
+
+<span>I</span><span>n SimMobility, the trips specified in a specific scenario are translated into individual vehicles wishing to enter the network at a specific time. Behavioral parameters (e.g. desired speed, impatience in following a slower vehicle, critical gaps in changing lanes, compliance rates to traffic signals and signs, etc.), information accessibility, and vehicle characteristic parameters are randomly assigned to each vehicle driver combination. SimMobility ST moves vehicles according to several driving behavior decisions. Driving behavior decisions are modeled as a series of interdependent choices that are based on a specific plan/tactic. For example, drivers select a target lane and adapt their acceleration and lane changing actions to facilitate arriving at the chosen lane. The evolving circumstances (i.e. behavior of other drivers, traffic control) can cause changes to the plan. For example, drivers may initially plan to merge into mainline traffic through normal gap acceptance. But as they approach the end of the merging lane and are unable to find acceptable gaps, they may force merge. Driversâ€™ plans are generally unobservable in the real-world (only driversâ€™ actions are observed) </span><span class="c25">[#id.bfao0cngk73n [8]]</span><span>.</span>
+
+<span>The general framework of these models is shown in </span><span class="c25">[#kix.di0fo1rsg42f Figure 1]</span><span>. At any instant, drivers choose a plan based on the state they are faced with. Their actions depend on the chosen plan. These actions, the actions of the other drivers and changes in the state of the control system (e.g. traffic light indications) may lead drivers to change their plans.</span>
+
+<span>The main driving behavior models in the plan-action structure are lane changing and acceleration. In SimMobility, they are modeled using an integrated framework (see section </span><span class="c25">[#h.rlb9qyi82zjw 6]</span><span>) </span><span class="c25">[#id.odthqjem2amx [3]]</span><span>. </span>
+
+<span></span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 239.50px; height: 269.30px">[[Image:image104.png|5.png]]</span>
+
+[# ]
+
+<span>Figure 1 - General decision structure</span>
+
+<span>Each vehicle in SimMobility ST has its own destination and a path leading to that destination.</span><span>Â Vehicles are moved at a fixed step size along their paths in accordance with various constraints. The information provided by the route guidance system acts on drivers' pre-trip and en-route route choice decisions through probabilistic route choice models. These models calculate the probabilities of choosing alternative routes at each intersection or decision point as a function of the perceived or provided information.</span>
+
+<span>Interactions with vehicles ahead, response to traffic controls, desired speed, and lane-use preference determine the movements of vehicles. These interactions are manifested in lane change decisions, acceleration and deceleration rates applied at any given time </span><span class="c25">[#id.hlwrfqcieou0 [1]]</span><span>.</span>
+
+<span></span>
+
+= <span>4</span><span>. </span><span>Reaction Time</span> =
+
+<span>In MITSIM, t</span><span>he acceleration rate applied for the next simulation interval and decisions on</span><span>Â </span><span>lane changes are calculated based on the situation at the end of the previous simulation interval. To incorporate the fact that reaction time varies among drivers and under different traffic conditions for the same driver, the update simulation interval can vary from driver to driver. When a vehicle </span>[[Image:image00.png]]<span>Â enters the network, it is randomly assigned a simulation interval </span>[[Image:image01.png]]<span>Â for situation </span>[[Image:image02.png]]<span>, where</span>[[Image:image03.png]]<span>indicating decelerating, accelerating, cruising at uniform speed, or stopped respectively. </span>[[Image:image01.png]]<span>Â is drawn from a truncated </span><span>normal</span><span>Â distribution with the following parameters:</span>
+
+* [[Image:image04.png]]<span>Â = mean value;</span>
+* [[Image:image05.png]]<span><nowiki>= standard deviation;</nowiki></span>
+* [[Image:image06.png]]<span>, </span>[[Image:image07.png]]<span>Â = lower and upper bounds.</span>
+
+<span>The simulation intervals determined according to the above discussion are used in refreshing a vehicle's acceleration rate and lane change maneuver in the four cases under normal conditions. To make the simulated vehicles behavior more realistically, the following exceptions are made:</span>
+
+* <span>When a vehicle is in the emergency regime at any time, an emergency deceleration rate is applied immediately.</span>
+* <span>As a vehicle changes lanes, the car-following and event response models are invoked in the next simulation interval (i.e. </span><span class="c63">Ï„</span><span>Â seconds later) for this vehicle and the vehicle that follows in the target lane.</span>
+* <span>During the advance phase, if the speed of a vehicle reaches the driver's desired speed or becomes zero, then the acceleration rate is immediately set to zero.</span>
+* <span>If the leading vehicle is slowing down, the following vehicle updates its acceleration rate and lane change state at the minimum of the previously scheduled update time and current clock time plus half of the driver's update step size." </span><span class="c25">[#id.hlwrfqcieou0 [1]]</span>
+
+<span>During a simulation interval the acceleration and lane choice are not updated.</span>
+
+<span>To implement this framework, a decision timer (</span><span class="c13">cftimer</span><span>) for each vehicle is kept. At the end of each individual simulation interval, the timer is reset (updated) considering the reaction time value for one of the scenarios presented above. During the simulation interval, the decision timer is subtracted by the simulation time step (typically 0.1s) and the vehicle moves according to the last (acceleration and LC) decisions made.</span>
+
+<span>When moving all vehicles in the network, the simulator checks if the decision timer has reached the zero value (or less) and only in this case it launches the acceleration and LC updating models (</span><span class="c13">makeAcceleratingDecision</span><span>Â and </span><span class="c13">makeLaneChangingDecision</span><span>). In MITSIM this is done in </span><span class="c48">TS_Netwrok.cc:TS_Network::calcVehicleStates</span><span>Â the with an if condition (@line 311) </span><span class="c48">if (pv-&gt;cfTimer() &lt;= TIME_EPSILON).</span>
+
+<span>Two</span><span>Â other key functions are called within the vehicles movement code, if the </span><span class="c13">makeLaneChangingDecision</span><span>Â function results in going for a lane change: the </span><span class="c13">executeLaneChanging</span><span>Â function and the </span><span class="c13">chooseTargetGap</span><span>Â function, if the previous functions fails in executing the lane change. These functions are specified in section </span><span class="c25">[#h.rlb9qyi82zjw 6]</span><span>. The decision timer is only reset to the a new interval (reaction time) at the end of </span><span class="c13">makeAccelerating Decision</span><span>.</span>
+
+<span>The interval (reaction time) is specified as a multiplier of the simulation step size (typically 0.1 s). </span><span>Function </span><span class="c13">calcUpdateStepSizes</span><span>Â takes care of randomizing the reaction time (</span><span class="c48">TS_Vehicle.h::calcUpdateStepSizes</span><span>Â in MITSIM), and is called only once for each vehicle, during its simulation loading phase.</span>
+
+<span>The function </span><span class="c13">updateStepSize</span><span>Â takes care of the scaling regarding the simulation time step (in MITSIM this function is represented by </span><span class="c48">TS_Vehicle.h::updateStepSize</span><span>). It is called by </span><span class="c13">calcNextStepSize,</span><span>Â which selects the appropriate step size (reaction time) depending on the situation of the vehicle (acceleration, deceleration, stopped or constant speed (</span><span class="c48">TS_Vehicle.h::calcNextStepSize</span><span>Â in MITSIM).This </span><span class="c13">calcNextStepSize</span><span>Â is in turn called by </span><span class="c13">calcStateBasedVariables</span><span>Â which updates the main generic individual specific values of the driving behaviour models </span><span>(such as maximum acceleration, see Section </span><span class="c25">[#h.95mry3p8wtj 5.2.1]</span><span>)</span><span>.</span>
+
+<span class="c13">nextStepSize</span><span>Â </span><span>is the function that reads the value of the next vehicles' </span><span>updated (and </span><span>current</span><span>)</span><span>Â step size interval and passes it to the driving behaviour functions for use in its calculations, thus making the calculation of the acceleration rate applied for the next simulation interval and decisions on lane changes</span><span>. Â </span><span>It is used by the following behavioral functions:</span>
+
+# <span class="c13">brakeTostop()</span>
+# <span class="c13">brakeToReject</span><span class="c13">()</span>
+# <span class="c13">brakeToTargetSpeed()</span>
+# <span class="c13">calcCarFollowingRate()</span>
+# <span class="c13">calcCreateGapRate</span><span class="c13">()</span>
+# <span class="c13">carFollowingRate()</span>
+# <span class="c13">crowlingAcc</span><span class="c13">()</span>
+# <span class="c13">executeLaneChanging()</span>
+
+<span>These functions are the ones affected by reaction time.</span>
+
+<span>While in MITSIM the </span><span class="c13">nextStepSize</span><span>Â functions relies on the situation at the end of the previous simulation interva</span><span>l, in SimMobility ST the above mentioned framework was extended to account for flexible perception time (see </span><span class="c25">[#kix.50tm1e67w9zk Figure 1]</span><span>).</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 155.09px">[[Image:image82.png]]</span>
+
+[# ]
+
+<span>Figure 1 - Reaction Time components</span>
+
+<span>Similarly to the consideration of the four different stimulus for reaction time draws (decelerating, accelerating, cruising at uniform speed, or stopped)</span><span>Â different perception delays can be considered depending on different stimulus. These stimuli are typically defined in the simulation framework as detailed traffic variables (e.g.: spacing and relative speeds to forward vehicle) and local specific attribute variables (obstacles or road signs). The proposed perception delay formulation accommodates a flexible set of stimuli variables to be subjected to the reaction time. Yet, variables that are marked for perception delay should not include those that are not directly perceived by the agent or variables for which reaction time will not noticeably affect the results of the simulation. In general, a parsimonious choice of variables that are required to accurately model the effects of perception is desired. In the case study scenarios reported in this paper, the variables that Â were subjected to perception delay relate both to</span><span>Â car following and to the response to traffic lights</span><span><nowiki>:</nowiki></span>
+
+* <span>Speed of the subject vehicle;</span>
+* <span>Speed of the leading vehicle;</span>
+* <span>Spacing between the subject vehicle and the vehicle in front;</span>
+* <span>State (light indication) of the signal;</span>
+* <span>Distance of the subject vehicle to the stop line.</span>
+
+<span>However, the proposed reaction-time formulation may be configured to account for other variables.</span>
+
+<span>To consider individual specific perception delays, each selected variable is associated with a specific perception delay distribution type, and each driver is then assigned an individual base perception delay value drawn for this distribution. Currently, uniform, normal, and lognormal distributions and constant perception delays are implemented.</span>
+
+<span>Finally, a driver in the simulation may request a change to its own perception delay in response to a particular stimulus. An example of this is a driver arriving at the scene of a car crash. As the driver is distracted by the scene, the perception delay of forward stimulus may increase. Once the vehicle passed the crash point, the perception delay may gradually return to normal as the driverâ€™s attention is shifted back to the driving task.</span>
+
+<span></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c40"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">NOTE</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c42">MISSING: Explain the perception delay function in code!</span>
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">PRIORITY</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c8">2</span>
+|}
+
+<span></span>
+
+= <span>5</span><span>. Acceleration Model</span> =
+
+<span>The acceleration of the subject vehicle is specified by a set of possible accelerations and decisions rules. This </span><span>framework</span><span>Â is specified in the file </span><span class="c13 c25">[https://www.google.com/url?q=http://137.132.22.82:15012/simmob/doxy/classsim__mob_1_1MITSIM__CF__Model.html&sa=D&usg=AFQjCNG6TzHi2GKVu-ExvGIf6fIv_rWnJg sim_mob::MITSIM_CF_Model.]</span>
+
+<span>In general a vehicle accelerates or decelerates in order to:</span>
+
+* <span>react to the vehicles ahead (in the same or adjacent lane);</span>
+* <span>perform a lane changing or merging maneuver;</span>
+* <span>respond to events e.g. red signals and incidents; and</span>
+* <span>achieve its desired speed.</span>
+
+<span>Drivers adapt their acceleration behavior to facilitate their short term plans (i.e. target lane and gap). Different accelerations are applied depending on the current plan the driver implements: stay-in-the-lane, lane changing or target various gaps for lane changing. The stimulus-sensitivity framework proposed within the GM model is adapted for these acceleration models. The response (acceleration or deceleration) the driver applies to a stimulus is lagged to account for reaction time as follows </span><span class="c25">[#id.hlwrfqcieou0 [1]]</span><span><nowiki>:</nowiki></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c11" rowspan="1" colspan="1" |
+[[Image:image08.png]]
+| class="c78" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 1)</span>
+|}
+
+<span>where, </span>[[Image:image09.png]]<span>Â is the time of observation and </span>[[Image:image10.png]]<span>is the reaction time for driver </span>[[Image:image00.png]]<span>.</span>
+
+<span>For some of the accelerations defined in the next section, the </span><span class="c63">stimulus</span><span>Â can be the front vehicle (e.g.: car-following) or vehicles in adjacent lanes (target gapâ€¦). In fact, The driver reacts to different stimuli depending on the chosen plan and constraints imposed. Within each one of the acceleration behaviors, the driver is assumed to be either in a constrained or unconstrained regime. A constrained regime applies when the driver is close to the lead vehicle (the headway is smaller than the threshold) and affected by its behavior. For stay-in-lane and target gap accelerations, the lead vehicle is the front vehicle in the current lane. For lane-changing acceleration, the lead vehicle is the front vehicle in the lane the driver is changing to. In the constrained regime, the stimulus is the relative speed of the lead vehicle and has different parameters for acceleration and deceleration. In the unconstrained regime, for the stay-in-the-lane and lane-changing cases, free-flow acceleration is applied. For target gap cases, the stimulus is determined by a desired position that would facilitate completion of the lane change. The reaction time and time headway threshold distributions account for the heterogeneity among drivers and are common to all components of the acceleration model. See </span><span class="c25">[#id.35m7t3bwfi0i [2]]</span><span>Â and </span><span class="c25">[#id.odthqjem2amx [3]]</span><span>Â for details of the target gap choice and acceleration models" </span><span class="c25">[#id.bfao0cngk73n [8]]</span><span>.</span>
+
+<span>Besides the these plan related acceleration regimes, other "stimulus" are considered, such as the desired speed, a traffic light, an incident or lane dropsâ€¦ In SimMobility ST, the most constraining of all acceleration scenarios at stake determines the acceleration or deceleration rate to be implemented.</span>
+
+== <span>5.1. Acceleration Decision</span> ==
+
+<span>Considering the above framework, 10 different acceleration regimes (functions) are defined in SimMobility ST, and used in function </span><span class="c13">makeAcceleratingDecision</span><span>Â that outputs the smallest one (</span><span class="c25">[#id.dz1t86vunl33 Flowchart 2]</span><span>)</span><span>. In MITSIM this acceleration decision is represented by the function </span><span class="c48">TS_Vehicle::makeAcceleratingDecision</span><span>.</span>
+
+<span>Each of these accelerations is calculated using a specific function and data, detailed in the next sub-sections.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 394.00px; height: 424.38px">[[Image:image84.png]]</span>
+
+[# ]
+
+<span>Flowchart 2 - </span><span class="c13">makeAcceleratingDecision</span><span>Â </span>
+
+<span></span>
+
+<span>Finally, after the selection of the acceleration to implement, a variable status is update with the state of the acceleration regime for debugging and visualization purposes. This variable is described in more detail in section </span><span class="c25">[#h.hhiat9vzz0wo 6.1.1]</span><span>Â and can include one of the following acceleration regimes (besides other behavioural regimes):</span>
+
+* <span class="c27">STATUS_REGIME_MAXACC</span><span><nowiki>;</nowiki></span>
+* <span class="c27">STATUS_REGIME_MERGEACC</span><span><nowiki>;</nowiki></span>
+* <span class="c27">STATUS_REGIME_EVENTACC</span><span><nowiki>;</nowiki></span>
+* <span class="c27">STATUS_REGIME_YIELDACC</span><span><nowiki>;</nowiki></span>
+* <span class="c27">STATUS_REGIME_ROUTEACC</span><span><nowiki>;</nowiki></span>
+* <span class="c27">STATUS_REGIME_WAITACC</span><span><nowiki>;</nowiki></span>
+* <span class="c27">STATUS_REGIME_LDROPACC</span><span><nowiki>;</nowiki></span>
+* <span class="c27">STATUS_REGIME_TGAPACC</span><span><nowiki>;</nowiki></span>
+* <span class="c27">STATUS_REGIME_INTERACC</span><span><nowiki>;</nowiki></span>
+* <span class="c27">STATUS_REGIME_FFACC</span><span><nowiki>;</nowiki></span>
+* <span class="c27">STATUS_REGIME_CFACC</span><span><nowiki>;</nowiki></span>
+* <span class="c27">STATUS_REGIME_EMRGNACC</span><span><nowiki>;</nowiki></span>
+
+<span>The last 3 regimes are updated within auxiliary functions that are used within the main </span><span class="c13">makeAcceleratingDecision</span><span>Â </span><span>function for the acceleration under other vehicle stimulus.</span>
+
+<span></span>
+
+== <span>5.2. Acceleration Regimes</span><span>Â Description</span> ==
+
+=== <span>5.2.1. Maximum Acceleration</span> ===
+
+<span>The maximum acceleration </span><span>is defined by function </span><span class="c27">maxAcceleration</span><span class="c27">()</span><span>Â and represents the initial limiting acceleration value.</span>
+
+<span>This function uses the </span><span>grade</span><span>, the current speed of vehicle, the vehicle type and a set of predefined parameters in the parameter XML file (see section Â </span><span class="c25">[#h.vlgr2i7bcusp 5.4]</span><span>)</span><span><nowiki>:</nowiki></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c11" rowspan="1" colspan="1" |
+[[Image:image11.png]]
+| class="c78" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 2)</span>
+|}
+
+<span>where the </span><span class="c1">maxTableAcc</span><span>Â is a table (predefined in the parameter XML configuration file, see section </span><span class="c25">[#h.vlgr2i7bcusp 5.4]</span><span>) with values depending on the current speed and the vehicle type;</span><span>Â </span><span class="c1">g</span><span>Â is the grade</span><span>Â (in %), </span>[[Image:image12.png]]<span>is the predefined (XML config file) grade factor</span><span>, and Â </span>[[Image:image13.png]]<span>Â is a random multiplier given by a predefined distribution (also specified in the XML config file).</span>
+
+<span>In MITSIM the equivalent maximum acceleration function is </span><span class="c48">maxAcceleration</span><span>Â in the </span><span class="c48">TS_VehicleLib</span><span>Â file. </span><span>In MITSIM parameter </span><span class="c48">Paralib.dat</span><span>Â file, these three structures are defined for keeping the predefined parameters needed for this and other functions.</span>
+
+=== <span>5.2.2. Acceleration when merging</span> ===
+
+<span class="c27 c89"></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c106"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">NOTE</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c42">MISSING!!!: need distinct what kind of multi node is suit for merging acceleration by specifying type of intersection and road in the network data file.</span>
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">PRIORITY</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c8">2</span>
+|}
+
+<span class="c12"></span>
+
+<span>"In the merging area, additional constraints are considered in calculating acceleration rate because vehicles from adjacent upstream lanes may need to coordinate with each other. For the purposes of the simulator, merging is classified into: i) priority merging; and ii) non-priority merging. Priority merging includes merging from ramps to freeways, and from minor streets to major streets. Non-priority merging occurs at the downstream of toll plazas, and lane drops on freeways.</span>
+
+<span>For priority merging, a vehicle without right-of-way must check whether there is any vehicle from the competing upstream lanes. The vehicle executes the merge only if the projected headway gap is acceptable. If the headway gap is not acceptable, the vehicle either calculates the car-following acceleration rate by treating the vehicle which has the right-of-way as leader or it prepares to stop at the end of the lane depending on which case is the critical one. </span>
+
+<span>For non-priority merging, a "first come, first serve" principle determines right-of- way. In other words, among all the vehicles coming from competing upstream lanes, the one closest to the downstream lane is chosen as the first vehicle to merge. Other vehicles will either follow appropriate leaders or prepare to stop at the end of their current lanes" </span><span class="c25">[#id.hlwrfqcieou0 []</span><span class="c25">[#id.hlwrfqcieou0 1]]</span><span>. Â However, freeways and on ramps have different priority., and separate procedures are applied.</span>
+
+<span>The acceleration in merging areas is defined by </span><span class="c27">aB</span><span>Â and given by function </span><span class="c27">calcMergingRate</span><span>.</span><span>Â </span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 471.50px; height: 471.50px">[[Image:image114.png]]</span>
+
+[# ]
+
+<span>Flowchart 3 - </span><span class="c13">calcMergingRate</span>
+
+<span>The acceleration </span><span class="c33">accMerg1</span><span>Â is given by:</span>
+
+[[Image:image14.png]]
+
+<span>where </span><span class="c33">acc</span><span class="c33 c15">lead</span><span>Â and </span><span class="c33">v</span><span class="c33 c15">lead</span><span>Â is the acceleration and speed of the lead vehicle in the next lane (both vehicles in freeway type lane).</span>
+
+<span>The </span><span class="c13">calcMergingRate</span><span>Â also uses the auxiliary function </span><span class="c27">isInMergingArea()</span><span>Â defined in section </span><span class="c25">[#h.fljocode9dkl 5.3.5]</span><span>, which defines if a vehicle should be tagged as a merging vehicle. </span><span class="c27">distanceToNormalStop</span><span>Â is the distance required to brake to a stop with the normal deceleration rate at current speed. Â A vehicle will not decelerate unless its distance from the event is less than the distance computed in this function. </span><span class="c27">vehicleAheadInTypedLanes</span><span>Â and </span><span class="c27">vehicleBehindInTypedLanes</span><span>Â are auxiliary functions that find the lead and lag vehicles, respectively, Â in the lanes connected to the next lane.In MITSIM, these auxiliary functions are specified in </span><span class="c48">TS_Vehicle.cc</span><span>. </span><span class="c27">brakeToStop</span><span>Â and </span><span class="c27">brakeToTargetSpeed</span><span>Â are defined in section </span><span class="c25">[#h.j1ag1lyq0b00 5.3.7]</span><span>Â and </span><span class="c25">[#h.1xqlt8ito9wy 5.3.8]</span><span>.</span>
+
+<span>It worth noted that if a vehicle is constrained by a front vehicle in the same lane, the car-following regime might be the relevant one. This is checked by function </span><span class="c27">calcCarFollowingRate</span><span>Â (different from </span><span class="c27">carFollowingRate</span><span>Â !!!), as specified in section </span><span class="c25">[#h.v5qjek1oq968 5.3.6]</span><span>.</span>
+
+<span>In MITSIM the equivalent function is </span><span class="c48">TS_Vehicle::calcMergingRate().</span>
+
+<span></span>
+
+=== <span>5.2.3. Acceleration when approaching a Â traffic light</span> ===
+
+<span>Another component considered in the acceleration decision is the acceleration rate when the car is stopped at a traffic light, </span><span class="c27">aC</span><span>, and it is defined by the function </span><span class="c27">calcSignalRate</span><span>. The logic of the calculation of this acceleration follows the rules in </span><span class="c25">[#id.3v7d72ehthd3 Flowchart 4]</span><span>.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 497.05px; height: 488.50px">[[Image:image107.png]]</span>
+
+[# ]
+
+<span>Flowchart 4 - </span><span class="c27">calcSignalRate</span>
+
+<span>When a vehicle is within the visibility range computed considering the visibility of the driver and of the traffic signal itself, its acceleration will depend on the color of the signal. If the signal is red, the deceleration will be given by </span><span class="c27">brakeToStop</span><span><nowiki>; if the signal is yellow, the function </nowiki></span><span class="c27">brakeToStop</span><span>Â is also used, but only if the distance to stop divided by the maximum between the vehicles current speed and a predefined minimum speed with yellow (in the XML file) is greater than a predefined </span><span class="c27">yellowStopHeadway</span><span>Â distance; if green,, the function outputs the maximum acceleration.</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c40"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c63 c96">NOTE</span><span><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c42">This function needs to be updated to account for </span><span class="c42">compliance rates</span>
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c96 c63">PRIORITY</span><span><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c66 c63">3</span>
+|}
+
+<span class="c12"></span>
+
+=== <span>5.2.4. Acceleration when Yielding</span> ===
+
+<span>The function </span><span class="c27">calcYieldingRate</span><span>Â calculates the acceleration rate when performing a courtesy yielding, </span><span class="c27">aD</span><span>. This function uses </span><span class="c13">carFollowingRate</span><span>Â (see section </span><span class="c25">[#h.2rx5ebcd2lf6 5.2.10]</span><span>) with the vehicle on the target lane as the nearest vehicle, either on the left or the right lane. It further uses </span><span class="c13">calcCreateGapRate</span><span>Â when a vehicle is nosing, the rate subject to the the gap from the leading vehicle (</span><span class="c48">TS_Vehicle::calcCreateGapRate</span><span>Â in MITSIM).</span>
+
+<span>This function check two cases:</span>
+
+* <span>If the vehicle is yielding to another vehicle, it follows that vehicle and subjects to normal deceleration rate;</span>
+* <span>If the vehicle is nosing, it follows the leader of the yielding vehicle. </span>
+
+<span>It may also cancel the yielding or nosing state if they becomes invalid.</span>
+
+<span>This function is based on a set of verifications considering the yielding and nosing "Flags", which, similarly to the </span><span class="c27">STATUS</span><span>Â variable, aim at internal use, debugging and visualization. The flags for the yielding and nosing state are assigned in the lane changing model (see section </span><span class="c25">[#h.6fdb7siny4et 6.1.2]</span><span>).</span>
+
+<span></span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 451.00px; height: 662.24px">[[Image:image112.png]]</span>
+
+[# ]
+
+<span>Flowchart 5 - </span><span class="c27">calcYieldingRate</span>
+
+<span></span>
+
+=== <span>5.2.5. Acceleration when waiting to exit lane</span> ===
+
+<span>The function </span><span class="c13">waitExitLaneRate</span><span>Â calculates the acceleration rate before exiting a specific lane, </span><span class="c27">aE</span><span>. Â If a vehicle is not in the correct lane leading to its destination close to the end of a link, it may decelerate to a stop and wait for lane changing.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 356.00px; height: 356.00px">[[Image:image88.png]]</span>
+
+[# ]
+
+<span>Flowchart 6 - </span><span class="c13">waitExitLaneRate</span>
+
+<span>The </span><span class="c27">distanceToNormalStop</span><span>Â and </span><span class="c27">brakeToStop</span><span>Â functions are defined in section </span><span class="c25">[#h.ruh7f3ukfisy 5.3.3]</span><span>Â and </span><span class="c25">[#h.j1ag1lyq0b00 5.3.7]</span><span>, respectively. This function is based on a set of verifications considering the yielding and nosing "Flags" and the </span><span class="c27">STATUS</span><span>Â variable. These are assigned in the lane changing model (see section </span><span class="c25">[#h.hhiat9vzz0wo 6.1.1]</span><span>Â and</span><span>Â </span><span class="c25">[#h.6fdb7siny4et 6.1.2]</span><span>).</span>
+
+<span class="c12"></span>
+
+=== <span>5.2.6. Acceleration when waiting for next lane</span> ===
+
+<span>If current lane is incorrect and the distance is close to the an incurrent lane of the segment, the vehicle decelerates to a stop and wait for lane changing. This behavior is modeled with </span><span>Â </span><span class="c13">waitAllowedLaneRate</span><span>Â function and represented by </span><span class="c13">aF</span><span>Â in the acceleration choice decision.</span>
+
+<span>In </span><span class="c25">[#kix.58nuws6rjbhn Flowchart 7]</span><span>Â </span><span class="c33">dx</span><span>Â is the distance to segment end and </span><span class="c33">dstop</span><span>Â is calculated by </span><span class="c13">distanceToNormalStop</span><span>Â (see section </span><span class="c25">[#h.sv6gfppfss7v 5.3.4]</span><span>). The </span><span class="c13">brakeToStop</span><span>Â acceleration is defined in section </span><span class="c25">[#h.j1ag1lyq0b00 5.3.7]</span><span>. In MITSIM the equivalent acceleration is given by </span><span class="c48">TS_Vehicle::waitAllowedLaneRate()</span><span>. This function is based on a verification considering the yielding and nosing "Flags". This flag is assigned in the lane changing model (see section </span><span class="c25">[#h.6fdb7siny4et 6.1.2]</span><span>).</span>
+
+<span></span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 336.00px; height: 268.00px">[[Image:image87.png]]</span>
+
+[# ]
+
+<span>Flowchart 7 - </span><span class="c13">waitAllowedLaneRate</span>
+
+<span class="c12 c42"></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">NOTE</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c42">This function needs to be updated to account for</span><span class="c42">Â </span><span class="c42">compliance rates</span>
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">PRIORITY</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c8">3</span>
+|}
+
+<span></span>
+
+=== <span>5.2.7. Acceleration when there is a lane drop</span> ===
+
+<span>If </span><span>next lane is NULL and next link !NULL</span><span>Â then stop and wait for merging into mainstream. This behavior is modeled with Â </span><span class="c13">calcLaneDropRate</span><span>Â function and represented by </span><span class="c13">aG</span><span>Â in the acceleration choice decision.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 332.00px; height: 216.00px">[[Image:image83.png]]</span>
+
+[# ]
+
+<span>Flowchart 8 - </span><span class="c13">calcLaneDropRate</span>
+
+<span>(see section </span><span class="c25">[#h.sv6gfppfss7v 5.3.4]</span><span>). The </span><span class="c13">brakeToStop</span><span>Â acceleration is defined in section </span><span class="c25">[#h.j1ag1lyq0b00 5.3.7]</span><span>.</span><span>Â  In MITSIM the similar function is given by </span><span class="c48">TS_Vehicle::</span><span class="c48">calcLaneDropRate()</span><span>.</span>
+
+<span></span>
+
+=== <span>5.2.8. Target Gap accelerations</span> ===
+
+<span>"The target gap acceleration model captures the behavior of drivers who target a lane change and follow a short-term plan to accomplish it. Drivers are assumed to modify their acceleration behavior to facilitate completing their short-term plan. Acceleration models for the 3 alternative target gaps (the forward, backward and adjacent gaps) are estimated" Â </span><span class="c25">[#id.odthqjem2amx [3]]</span><span>.</span>
+
+<span>Here, the driver may be in a constrained regime, in which it is affected by the vehicle in front, or in an unconstrained regime. In the constrained regime the driver is assumed to focus on the stimulus created by its leader and apply car following behavior (see section </span><span class="c25">[#h.2rx5ebcd2lf6 2.4]</span><span>). In the unconstrained regime, rather than applying a free-flow acceleration, the driver chooses an acceleration that enables reaching the gap </span><span class="c25">[#id.odthqjem2amx [3]]</span><span>.</span>
+
+<span>A set of three different accelerations are now specified for the target gap acceleration </span><span class="c27">aH</span><span><nowiki>:</nowiki></span>
+
+* <span>The function</span><span class="c76">Â </span><span class="c27">calcForwardRate</span><span class="c60">Â </span><span>calculates the acceleration for the forward gap</span><span class="c60">.</span>
+* <span>The function </span><span class="c27">calcBackwardRate</span><span>Â calculates the acceleration for the backward gap.</span>
+* <span>The function </span><span class="c27">calcAdjacentRate</span><span>Â calculates the acceleration for the adjacent gap</span><span class="c60">.</span>
+
+<span>"This model describes the behavior of drivers whose short-term plan is to use the forward gap to change to the target lane. The situation in which this behavior applies is shown in Figure 6.15. The subject vehicle (vehicle A) is committed to changing to the left lane using the forward gap, the gap between vehicles B and C. The acceleration this vehicle applies depends on its relations with the vehicle in front of it in the current lane (vehicle D) and the vehicles defining the forward gap in the target lane (vehicles B and C)" Â </span><span class="c25">[#id.odthqjem2amx [3]]</span><span>.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 525.50px; height: 255.17px">[[Image:image101.png|Screenshot from 2014-05-07 18:22:13.png]]</span>
+
+[# ]
+
+<span>Figure 2 - Target gap acceleration</span>
+
+<span>All three gap acceleration functions are based on the same logic:</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 284.50px; height: 247.53px">[[Image:image116.png]]</span>
+
+[# ]
+
+<span>Flowchart 9 - </span><span class="c27">calcForwardRate</span><span>, </span><span class="c27">calcBackwardRate</span><span>Â and </span><span class="c27">calcAdjacentRate</span>
+
+<span>where TL is the target lane and </span><span class="c63">gap</span><span>Â is either forward, backward or adjacent.</span>
+
+<span>Both forward and backward gap acceleration functions use the same generic:</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c11" rowspan="1" colspan="1" |
+
+| class="c78" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 3)</span>
+|}
+
+<span>where </span>[[Image:image15.png]]<span>Â and </span>[[Image:image16.png]]<span>Â are the positive and negative relative target lane leader speeds, respectively. The parameters have different values for the forward and backward gaps respectively. </span><span class="c1">D</span><span>Â is the distance to the gap desired position, given by equations </span><span class="c25">[#kix.9cnqy0vgdfqq 8]</span><span>Â and </span><span class="c25">[#kix.twy1805gjgac 9]</span><span>Â for the forward and backward gaps respectively:</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c11" rowspan="1" colspan="1" |
+[[Image:image17.png]]
+| class="c78" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 4)</span>
+|}
+
+<span>where </span>[[Image:image18.png]]<span>Â and </span>[[Image:image19.png]]<span>Â are the target lane leader space headway and length, respectively. </span>[[Image:image20.png]]<span>Â is the length of the forward gap.</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c11" rowspan="1" colspan="1" |
+[[Image:image21.png]]
+| class="c78" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 5)</span>
+|}
+
+<span>where </span>[[Image:image22.png]]<span>Â and </span>[[Image:image23.png]]<span>Â are the target lane lag space headway and length, respectively. </span>[[Image:image24.png]]<span>Â is length of the subject vehicle and</span>[[Image:image25.png]]<span>Â is the length of the backward gap.</span>
+
+<span>The adjacent gap acceleration is given by:</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c124" rowspan="1" colspan="1" |
+[[Image:image26.png]]
+| class="c98" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 6)</span>
+|}
+
+<span>where </span>[[Image:image22.png]]<span>Â is the target lane lag space headway; </span>[[Image:image24.png]]<span>Â is length of the subject vehicle and</span>[[Image:image27.png]]<span>Â is the length of the adjacent gap.</span>
+
+<span>The parameters are predefined in the parameter configuration XML file (see section </span><span class="c25">[#h.vlgr2i7bcusp 5.4.]</span><span>)</span><span>.</span>
+
+=== <span>5.2.9. Acceleration when approaching Â (non-signalized) intersections</span><sup>[#cmnt1 [a]]</sup> ===
+
+<span class="c27">aI = approachInter(p)</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">NOTE</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c12 c42">MISSING!</span>
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">PRIORITY</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c8">1</span>
+|}
+
+<span class="c12 c42"></span>
+
+=== <span>5.2.10. Accelerations based on the front headway</span> ===
+
+<span>Based on a headway threshold, a driver is assumed to be in one of the two following regimes: the car-following regime and the free ow regime. If the current headway is less than the threshold, the driver is assumed to be in the car following regime and follow its leader. Speed selection and hence the acceleration decision is governed by the speed of the leader. Otherwise, the driver is assumed to be in the free flow regime in which case speed selection is governed by its desired speed </span><span class="c25">[#id.35m7t3bwfi0i [2]]</span><span>.</span>
+
+<span>The SimMobility car-following model is based in Ahmed </span><span class="c25">[#id.35m7t3bwfi0i [2]]</span><span>Â model, and </span><span>relaxes the restriction that the car-following stimulus is a linear function of the front relative speed and captures the impact of traffic conditions ahead of the subject on the car-following sensitivity by using as explanatory variable the density ahead of the subject and separate model parameters under acceleration and deceleration situations. Like in MITSIMLab, in SimMobility the headway threshold is specified in terms of time headway as opposed to space headway.</span>
+
+<span>The headway threshold, </span><span class="c33">h*</span><span>, is assumed to be truncated normally distributed with truncation on both sides. This distribution is given by:</span>
+
+[# ][# ]
+
+{| class="c56"
+|- class="c10"
+| class="c111" rowspan="1" colspan="1" |
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 416.50px; height: 119.90px">[[Image:image117.png|1.png]]</span>
+| class="c110" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 7)</span>
+|}
+
+<span>where, </span><span class="c33">Î¼</span><span class="c33 c15">h</span><span>Â and</span><span>Â </span><span class="c33">Ïƒ</span><span class="c33 c15">h</span><span>Â are the</span><span>Â constant mean and standard deviation of the untruncated</span>
+
+<span>distribution; </span><span class="c33">h</span><span class="c33 c15">min</span><span>Â and </span><span class="c33">h</span><span class="c33 c15">max</span><span>Â the minimum and maximum value of hn parameters to be estimated, </span><span class="c33">Ï†</span><span>Â the probability density function of a standard normal random variable, Î¦ the cumulative distribution function of a standard normal random variable. The advantage of using a truncated normal distribution with mean, variance, and the truncation ends as parameters is that the distribution is not restricted to be skewed to a particular direction. For instance, a distribution skewed to the left implies that, the probability of a driver being aggressive is higher than that of being conservative, since, an aggressive driver is expected to have a shorter headway threshold compared to a conservative driver </span><span class="c25">[#id.35m7t3bwfi0i [2]]</span><span>.</span>
+
+<span>the probability that driver </span><span class="c33">n</span><span>, who is </span><span class="c33">h</span><span class="c33 c15">n</span><span class="c33">(t) </span><span>behind its leader, is in the car following regime is given by:</span>
+
+[# ][# ]
+
+{| class="c56"
+|- class="c10"
+| class="c83" rowspan="1" colspan="1" |
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 454.47px; height: 184.50px">[[Image:image106.png|2.png]]</span>
+| class="c112" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 8)</span>
+|}
+
+<span>The</span><span>Â current headway is computed using function </span><span class="c27">CalcHeadway</span><span>Â and is then compared with headway thresholds to define the regime which governs driver decisions.</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c11" rowspan="1" colspan="1" |
+[[Image:image28.png]]
+| class="c78" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 9)</span>
+|}
+
+<span>where </span><span class="c1">dX</span><span>Â is the spacing between the subject and front vehicle, </span><span class="c1">V</span><span>Â is the subject vehicle speed and </span><span class="c1">t</span><span>Â is the simulation time. </span><span class="c1">maxAcc</span><span>Â is a fixed constant specified inside the XML </span><span>file (see section </span><span class="c25">[#h.vlgr2i7bcusp 5.4]</span><span>). </span><span>If the car is stopped, the headway is given by:</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c108" rowspan="1" colspan="1" |
+[[Image:image29.png]]
+| class="c122" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 10)</span>
+|}
+
+<span>The function </span><span class="c27">carFollowingRat</span><span class="c13">e</span><span>Â c</span><span>alculates the acceleration rate for car-following behaviour. It is called by </span><span class="c27">calcCarFollowingRate</span><span>, which represents the primary function for </span><span class="c13">aZ</span><span>Â that only checks for a merging area with front vehicle constraints (see section </span><span class="c25">[#h.v5qjek1oq968 5.3.6]</span><span>).</span>
+
+<span>The distribution of the headway threshold, </span><span class="c33">h*</span><span>, is defined in the XML configuration file (see section </span><span class="c25">[#h.5iyfstswovg8 5.4.1]</span><span>)</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 474.50px; height: 565.21px">[[Image:image91.png]]</span>
+
+[# ]
+
+<span>Flowchart 10 - </span><span class="c27">carFollowingRat</span><span class="c13">e</span>
+
+<span>Within this function, the headway to the nearest vehicle (front vehicle) is computed. Depending on this headway, three regimes may be used for the computation of the </span><span class="c27">carFollowingRate</span><span><nowiki>:</nowiki></span>
+
+* <span class="c27">accOfFreeFlowing</span><span>, if no vehicle in front.</span><span>Â Â Â Â Â Â Â Â </span>
+* <span class="c27">AccOfEmergencyDecelerating</span><span>, Â if headway is less than lower headway threshold.</span>
+* <span class="c27">accOfMixOfCFandFF</span><span>, Â if headway is higher than upper headway threshold.</span>
+* <span class="c27">AccOfCarFollowing</span><span>, if headway is between upper and lower headway threshold.</span>
+
+<span class="c13">maxDeceleration</span><span>Â is value drawn from a distribution with mean and standard deviation specified inside the XML file (see section </span><span class="c25">[#h.vlgr2i7bcusp 5.4]</span><span>). </span><span class="c13">isAlreadyStart</span><span class="c76 c107">Â </span><span>is not defined anywhere.</span>
+
+<span>Before the flowchart logic is implemented, the function includes an if condition to stop vehicle if no space left.</span>
+
+<span></span>
+
+== <span>5.3. Auxiliary functions</span> ==
+
+<span>In this section a set of auxiliary functions (or sub-functions) that are called by the above main acceleration regimes are detailed.</span>
+
+<span></span>
+
+=== <span>5.3.1. Emergency deceleration</span> ===
+
+<span>If the current headway is less than a lower threshold, the emergency deceleration regime is triggered. In the emergency regime, drivers apply the minimum of the deceleration necessary to avoid collisions with the leader and at a "normal" deceleration </span><span class="c25">[#id.hlwrfqcieou0 [1]]</span><span>. The normal deceleration depends on the speed of the vehicle. It is computed by t</span><span>he function</span><span>Â </span><span class="c27">accOfEmergencyDecelerating</span><span class="c60"><nowiki>:</nowiki></span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 421.33px; height: 257.33px">[[Image:image98.png]]</span>
+
+[# ]
+
+<span>Flowchart 11 - </span><span class="c27">accOfEmergencyDecelerating</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c53" rowspan="1" colspan="1" |
+[[Image:image30.png]]
+| class="c117" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 11)</span>
+|}
+
+<span>The </span><span class="c1">dec</span><span class="c1 c15">norm</span><span>Â  is a value drawn from a distribution with mean and standard deviation specified inside the XML file (see section </span><span class="c25">[#h.vlgr2i7bcusp 5.4]</span><span>)</span><span>.</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c90" rowspan="1" colspan="1" |
+[[Image:image31.png]]
+| class="c51" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 12)</span>
+|}
+
+<span>e</span><span class="c15">V</span><span>Â is a fixed parameter defined within the </span><span class="c27">accOfEmergencyDecelerating</span><span>Â function and equal to 0.001.</span>
+
+<span>The acceleration </span><span class="c13">breakToTargetSpeed</span><span class="c76">Â </span><span>is given in section </span><span class="c25">[#h.1xqlt8ito9wy 5.3.8]</span><span>.</span>
+
+<span>Furthermore this function includes one of the exceptions mentioned in section </span><span class="c25">[#h.vm3s07r5o8aj 4]</span><span>Â regarding the reaction time. The </span><span class="c13">cftimer</span><span>Â variable is reduced by half.</span>
+
+<span></span>
+
+=== <span>5.3.2. CF - Car-following rate</span> ===
+
+<span>In SimMobility, it is hypothesized that the expected value of the acceleration distribution is greater than zero when the relative speed is positive, the model corresponding to a positive relative speed is called the car-following acceleration model. Similarly, the model corresponding to a negative relative speed is called the car-following deceleration model. The acceleration or deceleration applied by driver </span><span class="c33">n</span><span>Â at time </span><span class="c33">t</span><span>Â is proportional to the stimulus, a function of the front relative speed </span><span class="c33">dV</span><span>Â at time Â (</span><span class="c33">t - Ï„</span><span class="c33 c15">n</span><span>) . The reaction time,</span><span class="c33">Ï„</span><span class="c33 c15">n</span><span>, varies from driver to driver, and therefore, is modeled as a random variable. Furthermore, Ahmed extended the GM Model by allowing different sets of parameters for the car-following acceleration and deceleration sensitivities, by incorporating the density of traffic as explanatory variable into the sensitivity term, and by allowing the time at which the explanatory variables are observed to be a parameter to be estimated (see </span><span class="c25">[#id.35m7t3bwfi0i [2]]</span><span>Â for further details)</span><span>.</span>
+
+<span>The function</span><span>Â </span><span class="c27">accOfCarFollowing</span><span>Â calculates the acceleration and deceleration rates for the car-following (CF) regime </span><span class="c25">[#id.35m7t3bwfi0i [2]]</span><span>Â and </span><span>assumes the following formula:</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c80" rowspan="1" colspan="1" |
+[[Image:image32.png]]
+| class="c101" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 13)</span>
+|}
+
+<span>The above equation assumes different parameters for the acceleration (</span><span class="c1">V&lt;V</span><span class="c1 c15">lead</span><span>) and deceleration (</span><span class="c1">V&gt;V</span><span class="c1 c15">lead</span><span>) scenarios. The different parameters are specified in the XML configuration file (see section </span><span class="c25">[#h.vlgr2i7bcusp 5.4]</span><span>)</span><span>.</span>
+
+<span></span>
+
+=== <span>5.3.3. FF - Free flow acceleration rate</span> ===
+
+<span>When the headway is greater than the threshold, the driver has the freedom to attain its desired speed. </span><span>The function</span><span>Â </span><span class="c27">accOfFreeFlowing</span><span class="c60">Â </span><span>calculates the acceleration rate for the free-flow regime</span><span class="c60">. </span><span>The resulting acceleration can be either 0, the normal deceleration, or the maximum acceleration. Both the normal deceleration and maximum acceleration are random parameters calculated at each drivers decision time step. It also accounts for the subject vehicle speed </span><span class="c1">V</span><span>, its target speed </span><span class="c1">V</span><span class="c1 c15">desired</span><span class="c1">Â </span><span>and a buffer sensibility term Îµ.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 425.33px; height: 332.00px">[[Image:image97.png]]</span>
+
+<span>Flowchart 12 - </span><span class="c27">accOfFreeFlowing</span>
+
+<span>The desired speed of a driver is defined as the speed the driver wants to maintain after considering the speed limit of the section it is traveling, vehicle's mechanical capability, the effect of surrounding traffic, the roadway and weather conditions, and the geometry of the roadway section.</span>
+
+<span>The desired speed</span><span>Â is defined by </span><span class="c13">targetSpeed</span><span>, defined by the</span><span>Â function </span><span class="c13">calcDesiredSpeed</span><span>Â which depends on the free flow speed, speed limit sign and driver's behavior. </span><span class="c13">calcDesiredSpeed</span><span>Â is given by:</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c45" rowspan="1" colspan="1" |
+[[Image:image33.png]]
+| class="c118" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 14)</span>
+|}
+
+<span>The </span>[[Image:image34.png]]<span>Â represents the drivers heterogeneity in regarding the speed limit, and is drawn from a normal distribution with zero mean and a predefined variance specified in the XML configuration file.</span>
+
+[[Image:image35.png]]<span>Â is a function that accounts for the segment and lane design characteristics, such as grade and the type of vehicle. </span>
+
+<span>If the desired speed is higher than the current speed, drivers are expected to accelerate and vice versa. The magnitude of the applied acceleration deceleration depends on the difference between the current and the desired speeds. The free-flow acceleration is computed as:</span>
+
+[# ][# ]
+
+{| class="c77"
+|- class="c10"
+| class="c53" rowspan="1" colspan="1" |
+[[Image:image36.png]]
+| class="c119" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 15)</span>
+|}
+
+<span>Furthermore, even if the desired speed is higher than the current speed, the free-flow acceleration function is only active above a </span>[[Image:image37.png]]<span>Â speed threshold, typically to avoid free-flow states with very slow speeds. </span>
+
+<span>The </span><span class="c13">normalDeceleration</span><span>Â and </span>[[Image:image38.png]]<span>Â are drawn from the distribution specified in the XML configuration file.</span>
+
+<span></span>
+
+=== <span>5.3.4. FF-CF Mixed acceleration</span> ===
+
+<span>The function</span><span>Â </span><span class="c27">accOfMixOfCFandFF</span><span>Â calculates the acceleration rate when there is a vehicle ahead, but the headway is larger than the headway upper threshold. This function may generate two different outcomes: </span><span class="c13">accOfFreeFlowing</span><span>Â (see section </span><span class="c25">[#h.ruh7f3ukfisy 5.3.3]</span><span>) if the distance to the leading vehicle is greater than </span><span class="c13">distanceToNormalStop</span><span><nowiki>; or </nowiki></span><span class="c13">breakToTargetSpeed</span><span class="c76">Â </span><span>otherwise (see section </span><span class="c25">[#h.1xqlt8ito9wy 5.3.8]</span><span>). </span><span class="c27">accOfMixOfCFandFF</span><span>Â brings an additional condition checking to the headway threshold upper bound verification. </span><span>The function</span><span>Â </span><span class="c27">distanceToNormalStop</span><span class="c60">Â </span><span>computes the distance required to stop a vehicle circulating at a specific speed</span><span class="c60">.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 338.50px; height: 314.46px">[[Image:image113.png]]</span>
+
+[# ]
+
+<span>Flowchart 13 - </span><span class="c27">distanceToNormalStop</span>
+
+<span>Th</span><span>ree fixed parameters are specified within this function: </span><span class="c13">minSpeed</span><span>Â and </span><span class="c13">minResponseDistance</span><span>Â are </span><span>parameters specified i</span><span>n the XML configuration file (see section </span><span class="c25">[#h.vlgr2i7bcusp 5.4]</span><span>) </span><span>and </span><span class="c13">DOUBLE_EPSILON</span><span>Â is a fixed parameter equal to</span><span>Â 0.001. </span><span class="c1">dec</span><span class="c1 c15">norm</span><span>Â is a value drawn from a distribution specified in the XML configuration file (see section</span><span>[#h.vlgr2i7bcusp Â ]</span><span class="c25">[#h.vlgr2i7bcusp 5.4]</span><span>). </span><span class="c33">distance</span><span class="c82">1</span><span>Â can be obtained by the following equation:</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c80" rowspan="1" colspan="1" |
+[[Image:image39.png]]
+| class="c101" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 16)</span>
+|}
+
+<span class="c27 c89"></span>
+
+=== <span>5.3.5. Merging area Check</span> ===
+
+<span>A merging area is defined when two lanes merge into one, comprising a pre-defined length of both upstream and downstream areas from the defined merging point. It is characterized by the following parameters:</span>
+
+* <span>upstream area (m)</span>
+* <span>downstream area (m)</span>
+* <span>number of vehicles allowed</span>
+* <span>probability of aggressive merge from ramp</span>
+
+<span>These parameters are constant and should be defined in the config Â parameters XML file.</span>
+
+<span>The </span><span class="c13">isInMergingArea</span><span>Â function checks if a vehicle is within a merging area. </span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 624.00px; height: 153.33px">[[Image:image105.png]]</span>
+
+[# ]
+
+<span>Figure 3 - Merging Area</span>
+
+<span>"The downstream area is also characterized by the maximum number of vehicles allowed in. An upstream merging area vehicle (i.e. vehicles D or E) is tagged as a merging vehicle if it has yet to be tagged and the number of downstream merging area vehicles have not reached the maximum. All vehicles in the downstream merging area (i.e. vehicles B and C) are tagged as merging vehicles. The acceleration rates for merging vehicles is calculated by relaxing the car-following constraint (negative gap from the immediate leading vehicle is allowed) and incorporating a merging constraint (no overtaking is allowed). Vehicles are untagged when they leave the merging area, and the merging constraints are then relaxed" </span><span class="c25">[#id.hlwrfqcieou0 [1]]</span><span>.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 438.50px; height: 379.03px">[[Image:image118.png]]</span>
+
+[# ]
+
+<span>Flowchart 14 - </span><span class="c27">isInMergingArea</span>
+
+<span>This function uses a flag variable </span><span class="c13">FLAG_MERGING</span><span>Â that is then unset by the function </span><span class="c13">calcCarFollowingRate</span><span>Â </span><span>(see section </span><span class="c25">[#h.6fdb7siny4et 6.1.2]</span><span>). </span>
+
+<span>In MITSIM the equivalent function is </span><span class="c48">TS_Vehicle::isInMergingArea()</span><span>.</span>
+
+<span></span>
+
+=== <span>5.3.6. Check for front vehicle constraint in merging areas</span> ===
+
+<span>If a vehicle is in a merging area, but under the constraint of the front vehicle, the driver may not be able to apply to apply the merging acceleration but has to implement car-following regime. This task is implemented in the </span><span class="c27">calcCarFollowingRate</span><span>Â function.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 430.00px; height: 425.71px">[[Image:image85.png]]</span>
+
+[# ]
+
+<span>Flowchart 15 - </span><span class="c27">calcCarFollowingRate</span>
+
+<span>As in MITSIMLab, in the merging area, vehicles are allowed to overlap. This is a temporary fix to overcome the limitation of discrete lane representation.</span>
+
+<span></span>
+
+=== <span>5.3.7. Deceleration to Stop</span> ===
+
+<span>The sub-function</span><span class="c100">Â </span><span class="c27">brakeToStop</span><span class="c60">Â </span><span>calculates the deceleration rate when a vehicle wants to stop in a specified distance. It is used by several of the already specified functions.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 256.00px; height: 383.53px">[[Image:image119.png]]</span>
+
+[# ]
+
+<span>Flowchart 16 - </span><span class="c27">brakeToStop</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c46" rowspan="1" colspan="1" |
+[[Image:image40.png]]
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 17)</span>
+|}
+
+<span>where:</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c46" rowspan="1" colspan="1" |
+[[Image:image41.png]]
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 18)</span>
+|- class="c10"
+| class="c46" rowspan="1" colspan="1" |
+[[Image:image42.png]]
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 19)</span>
+|- class="c10"
+| class="c46" rowspan="1" colspan="1" |
+[[Image:image43.png]]
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 20)</span>
+|}
+
+<span class="c1">V</span><span>Â is the speed of the subject vehicle, </span><span class="c1">dt</span><span>Â is the simulation time step, </span><span class="c1">dis</span><span>Â is the distance to stop and input of this sub-function and </span><span class="c1">dec</span><span class="c1 c15">norm</span><span>Â is a parameter defined in the XML configuration file (see section </span><span class="c25">[#h.vlgr2i7bcusp 5.4]</span><span>).</span>
+
+<span></span>
+
+=== <span>5.3.8. Deceleration to Target Speed</span> ===
+
+<span>The function </span><span class="c13">breakToTargetSpeed</span><span>Â calculates the deceleration rate when a vehicle driving at speed </span>[[Image:image44.png]]<span>Â wants </span><span>to reach a specific speed (</span>[[Image:image45.png]]<span>) in a specific distance (</span>[[Image:image46.png]]<span>)</span><span>. It is used by the </span><span class="c27">accOfEmergencyDecelerating</span><span>Â (section </span><span class="c25">[#h.44ptqryr0xvy 5.3.1]</span><span>) and </span><span class="c27">accOfMixOfCFandFF</span><span>Â (section </span><span class="c25">[#h.sv6gfppfss7v 5.3.4]</span><span>).</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 412.50px; height: 285.44px">[[Image:image108.png]]</span>
+
+[# ]
+
+<span>Flowchart 17 - </span><span class="c27">breakToTargetSpeed</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c46" rowspan="1" colspan="1" |
+[[Image:image47.png]]
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 21)</span>
+|- class="c10"
+| class="c46" rowspan="1" colspan="1" |
+[[Image:image48.png]]
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 22)</span>
+|}
+
+<span>where </span><span class="c1">dt</span><span>Â is the simulation time step (elapsed time) and epsilon is a C small constant.</span><span>Â This function exists in MITSIMLab, using the same name: </span><span class="c48">TS_Vehicle::brakeToTargetSpeed</span><span>Â in the </span><span class="c48">TS_CFModels.cc</span><span>Â file.</span>
+
+<span></span>
+
+=== <span>5.3.9. Acceleration to create gaps</span> ===
+
+<span>The </span><span class="c13">calcCreateGapRate</span><span>Â function calculates the maximum acceleration rate subject to the the gap from the leading vehicle. It is called by </span><span class="c27">calcYieldingRate</span><span>Â when the subject vehicle is already nosing.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 414.50px; height: 308.74px">[[Image:image95.png]]</span>
+
+[# ]
+
+<span>Flowchart 18 - </span><span class="c13">calcCreateGapRate</span>
+
+<span></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c97"
+| class="c46" rowspan="1" colspan="1" |
+[[Image:image49.png]]
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 23)</span>
+|- class="c10"
+| class="c46" rowspan="1" colspan="1" |
+[[Image:image50.png]]
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 24)</span>
+|}
+
+<span>where </span><span class="c1">dt</span><span>Â is the simulation time step (elapsed time), </span>[[Image:image51.png]]<span>Â is the difference between the gap and the minimum gap predefined parameter, and </span>[[Image:image52.png]]<span>Â is the relative speed between the subject and the front vehicle of the lead vehicle in the target lane. This function exists in MITSIMLab, using the same name: </span><span class="c48">calcCreateGapRate</span><span>Â in the </span><span class="c48">TS_CFModels.cc</span><span>Â file.</span>
+
+<span></span>
+
+== <span>5.4. Acceleration Parameters Definition</span> ==
+
+<span>SimMobility ST has simple structures to save most of the parameters used in the previous models, using a structured XML Â file to save all used parameters.</span>
+
+=== <span>5.4.1. Car-following model parameters</span> ===
+
+<span>Defines thresholds for the car-following model (CF) accelerations used in section </span><span class="c25">[#h.dloeenqcrvnp 5.3.2]</span><span><nowiki>:</nowiki></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c120"
+| class="c23" rowspan="1" colspan="1" |
+<span class="c4">&lt;!-- A. ACCELERATION MODELS --&gt;</span>
+
+<span class="c4">&lt;!-- A.1. CAR FOLLOWING PARAMETERS--&gt;</span>
+
+<span class="c4">&lt;param name="min_response_distance" value="5.0"/&gt;Â Â Â Â Â Â Â Â </span>
+
+<span class="c55 c81">&lt;!-- Car following parameters</span><span class="c76 c81">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â </span><span class="c55 c81">alphaÂ Â Â Â Â Â Â Â betaÂ Â Â Â Â Â Â Â gamaÂ Â Â Â Â Â Â Â lambdaÂ Â Â Â Â Â Â Â rho</span><span class="c76 c81">Â Â Â Â Â Â Â Â </span><span class="c4">stddev--&gt;</span>
+
+<span class="c26">&lt;param name="CF_parameters_1" value="0.0400Â Â Â Â Â Â Â Â 0.7220Â Â Â Â Â Â Â Â 0.2420Â Â Â Â Â Â Â Â 0.6820Â Â Â Â Â Â Â Â 0.6000Â Â Â Â Â Â Â Â 0.8250"/&gt;</span>
+
+<span class="c55 c96">&lt;param name="CF_parameters_2" value="Â Â Â Â Â Â Â Â -0.0418Â Â Â Â Â Â Â Â 0.0000Â Â Â Â Â Â Â Â 0.1510Â Â Â Â Â Â Â Â 0.6840Â Â Â Â Â Â Â Â 0.6800Â Â Â Â Â Â Â Â 0.8020"/&gt;</span>
+|}
+
+<span></span>
+
+=== <span>5.4.2. Target gap acceleration parameters</span> ===
+
+<span>For the target gap acceleration model, the parameters are defined with the name </span><span class="c55 c87">target_gap_acc_parm</span><span class="c55">Â </span><span>(used in section </span><span class="c25">[#h.7j3gybmf2idx 5.2.8]</span><span>):</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c23" rowspan="1" colspan="1" |
+<span class="c4">&lt;!-- A.2. TARGET GAP ACCELERATION PARAMETERS</span>
+
+<span class="c4">accFWDGap = [2] * (Desired position FWD) ^ [3] * exp( [4] * DeltaV ) * exp( [5] * DeltaV-) N(0,[6]Â²)</span>
+
+<span class="c4">accBCKGap = [7] * (Desired position BCK) ^ [8] * exp( [9] * DeltaV ) * exp( [10] * DeltaV-) N(0,[11]Â²)</span>
+
+<span class="c4">accFWDGap = [12] * (Desired position ADJ) N(0,[13]Â²)</span>
+
+<span class="c4">Â Â Â Â Â Â Â Â </span>
+
+<span class="c4">The desired position is given by:</span>
+
+<span class="c4">Desired position FWD = LeadHeadway leadlenght [1] * FWDgap</span>
+
+<span class="c4">Desired position BCK = LagHeadway length laglength ( 1- [1] ) * BCKgap</span>
+
+<span class="c4">Desired position ADJ = Â [1] * ADJgap length - LagHeadway</span>
+
+<span class="c4"></span>
+
+<span class="c55 c81">[1]Â Â Â Â Â Â Â Â [2]Â Â Â Â Â Â Â Â [3]Â Â Â Â Â Â Â Â [4]Â Â Â Â Â Â Â Â [5]Â Â Â Â Â Â Â Â [6]Â Â Â Â Â Â Â Â [7]Â Â Â Â Â Â Â Â [8]Â Â Â Â Â Â Â Â [9]Â Â Â Â Â Â Â Â [10]Â Â Â Â Â Â Â Â [11]Â Â Â Â Â Â Â Â [12]Â Â Â Â Â Â Â Â [13] --&gt;</span><span class="c72 c55 c92">Â Â Â Â Â Â Â Â </span>
+
+<span class="c26">&lt;param name="target_gap_acc_parm" value="</span>
+
+<span class="c55 c96">0.604Â Â Â Â Â Â Â Â 0.385Â Â Â Â Â Â Â Â 0.323Â Â Â Â Â Â Â Â 0.0678Â Â Â Â Â Â Â Â 0.217Â Â Â Â Â Â Â Â 0.583Â Â Â Â Â Â Â Â -0.596Â Â Â Â Â Â Â Â -0.219Â Â Â Â Â Â Â Â 0.0832Â Â Â Â Â Â Â Â 0.170Â Â Â Â Â Â Â Â 1.478Â Â Â Â Â Â Â Â 0.131Â Â Â Â Â Â Â Â 0.300"/&gt;</span>
+|}
+
+<span></span>
+
+=== <span>5.4.3. Acceleration thresholds</span> ===
+
+<span>Defines thresholds for the acceleration models defined in section </span><span class="c25">[#h.pfae9ebsivhp 5]</span><span><nowiki>:</nowiki></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c58"
+| class="c23" rowspan="1" colspan="1" |
+<span class="c4">&lt;!--A.3. ACCELERATION THRESHOLDS--&gt;</span>
+
+<span class="c4">&lt;!--MAIN TABLES (m/s2)</span>
+
+<span class="c4">Each column represents the following speed bins (m/s) defined in "speed_scaler" below</span>
+
+<span class="c4">Each row represents a vehicle class</span>
+
+<span class="c4">NOTE: The code needs to be changed to accept a variable number of vehicle classes --&gt;Â Â Â Â Â Â Â Â  </span>
+
+<span class="c4">&lt;!-- Maximum acceleration --&gt;</span>
+
+<span class="c26">&lt;param name="max_acc_car1"Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  value="3.05 Â Â Â Â Â Â Â Â 2.40Â Â Â Â Â Â Â Â 1.70Â Â Â Â Â Â Â Â 1.21Â Â Â Â Â Â Â Â 0.90"/&gt;</span>
+
+<span class="c4">&lt;!-- Normal deceleration --&gt;</span>
+
+<span class="c26">&lt;param name="normal_deceleration_car1" value="2.40 Â Â Â Â Â Â Â Â 2.00 Â Â Â Â Â Â Â Â 1.41 Â Â Â Â Â Â Â Â 1.44 Â Â Â Â Â Â Â Â 1.47"/&gt;</span>
+
+<span class="c4">&lt;!-- Maximum deceleration --&gt;</span>
+
+<span class="c26">&lt;param name="max_deceleration_car1"Â Â Â Â Â Â Â Â  value="4.80 Â Â Â Â Â Â Â Â 4.35Â Â Â Â Â Â Â Â 3.90Â Â Â Â Â Â Â Â 3.30Â Â Â Â Â Â Â Â 3.00"/&gt;</span>
+
+<span class="c72 c55 c92"></span>
+
+<span class="c4">&lt;!-- VARIATION TABLES (factor)--&gt;</span>
+
+<span class="c4">&lt;!-- Each column represents the following population percentile</span>
+
+<span class="c4">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 0.05 0.15 0.25 0.35 0.45 0.55 0.65 0.75 0.85 0.95 --&gt;</span>
+
+<span class="c55 c96">&lt;param name="max_acceleration_scale"</span><span class="c50">Â Â Â Â Â Â Â Â </span><span class="c26">value=</span>
+
+<span class="c50">Â Â Â Â Â Â Â Â </span><span class="c26">Â Â Â Â Â Â Â Â "0.60 0.70 0.80 0.90 1.00 1.10 1.20 1.30 1.40 1.50"/&gt;</span>
+
+<span class="c26">&lt;param name="normal_deceleration_scale" value=</span>
+
+<span class="c50">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â </span><span class="c26">"1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00"/&gt;</span>
+
+<span class="c55 c96">&lt;param name="max_deceleration_scale"</span><span class="c50">Â Â Â Â Â Â Â Â </span><span class="c26">value=</span>
+
+<span class="c50">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â </span><span class="c55 c96">"1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00 1.00"/&gt;</span><span class="c55">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â </span>
+|}
+
+<span></span>
+
+<span></span>
+
+<span></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c79 c87" rowspan="1" colspan="1" |
+<span class="c4">&lt;!-- GENERAL FACTORS for TRESHOLDS (factor)--&gt;</span>
+
+<span class="c4">&lt;!-- number of bins | first bin | bin size </span>
+
+<span class="c55 c81">Example: "5 10 5" is equal to [0-10,10-15,15-20,20-25,25-]--&gt;</span><span class="c72 c55 c92">Â Â Â Â Â Â Â Â </span>
+
+<span class="c26">&lt;param name="speed_scaler" value="5 10 5"/&gt;</span>
+
+<span class="c4">&lt;!-- Grade factor --&gt;</span>
+
+<span class="c26">&lt;param name="acceleration_grade_factor" value="0.305"/&gt;</span>
+
+<span class="c4">&lt;!-- Default grade (m/m) --&gt;</span>
+
+<span class="c55 c96">&lt;param name="tmp_all_grades" value="0"/&gt;</span>
+|}
+
+<span></span>
+
+=== <span>5.4.4. Headway thresholds</span> ===
+
+<span>This section defines the headway thresholds distributions (see section </span><span class="c25">[#h.2rx5ebcd2lf6 5.2.10]</span><span>)</span><span><nowiki>: </nowiki></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c79 c87" rowspan="1" colspan="1" |
+<span class="c4">&lt;!-- B. HEADWAY THRESHOLDSÂ Â Â Â Â Â Â Â --&gt;</span>
+
+<span class="c26">&lt;param name="hbuffer_lower" value="2.2352"/&gt;</span>
+
+<span class="c4">&lt;!-- Variation (factor)--&gt;</span>
+
+<span class="c4">&lt;!-- Each column represents the following population percentile</span>
+
+<span class="c4">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 0.05Â Â Â Â Â Â Â Â 0.15Â Â Â Â Â Â Â Â 0.25Â Â Â Â Â Â Â Â 0.35Â Â Â Â Â Â Â Â 0.45Â Â Â Â Â Â Â Â 0.55Â Â Â Â Â Â Â Â 0.65Â Â Â Â Â Â Â Â 0.75Â Â Â Â Â Â Â Â 0.85Â Â Â Â Â Â Â Â 0.95 --&gt;</span>
+
+<span class="c55 c96">&lt;param name="hbuffer_Upper" value="Â Â Â Â Â Â Â Â 1.7498Â Â Â Â Â Â Â Â 2.2737Â Â Â Â Â Â Â Â 2.5871Â Â Â Â Â Â Â Â 2.8379Â Â Â Â Â Â Â Â 3.0633Â Â Â Â Â Â Â Â 3.2814Â Â Â Â Â Â Â Â 3.5068Â Â Â Â Â Â Â Â 3.7578Â Â Â Â Â Â Â Â 4.0718Â Â Â Â Â Â Â Â 4.5979"/&gt;</span>
+|}
+
+<span></span>
+
+=== <span>5.4.5. Traffic signal response parameters</span> ===
+
+<span>This section defines the parameters of the acceleration when approaching a traffic light (see section </span><span class="c25">[#h.vyj4jm933bno 5.2.9]</span><span>): </span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c79 c87" rowspan="1" colspan="1" |
+<span class="c4">&lt;!-- C. TRAFFIC LIGHT RESPONSE --&gt;</span>
+
+<span class="c26">&lt;param name="min_response_distance" value="5.0"/&gt;</span>
+
+<span class="c26">&lt;param name="yellow_stop_headway" value="1.0"/&gt;</span>
+
+<span class="c55 c96">&lt;param name="min_speed_yellow" value="2.2352"/&gt;</span>
+|}
+
+<span></span>
+
+=== <span>5.4.6. Reaction time parameters</span> ===
+
+<span>This section defines the reaction time distribution parameters (see section </span><span class="c25">[#h.vm3s07r5o8aj 4]</span><span>): </span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c79 c87" rowspan="1" colspan="1" |
+<span class="c4">&lt;!-- D. UPDATE STEP SIZE (REACTION TIME RELATED)</span>
+
+<span class="c4">Driver behavior (e.g. responses to stimuli) is updated periodically during simulation depending on the state of the vehicle (i.e. depending on whether the vehicle is decelerating, accelerating, traveling at uniform speed, or is stopped). At each call of the function updateStepSize (i.e. at the end of each decision instant) a new update state size is drawn from a truncated log-normal (normal?) distribution (seconds):</span>
+
+<span class="c4">Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â Â Â Â Â Â Â Â Â  Â  meanÂ Â Â Â Â Â Â Â stdevÂ Â Â Â Â Â Â Â lowerÂ Â Â Â Â Â Â Â upperÂ Â Â Â Â Â Â Â perception(%) --&gt;</span>
+
+<span class="c26">&lt;param name="dec_update_step_size"Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  Â value= "0.5Â Â Â Â Â Â Â Â 0.0Â Â Â Â Â Â Â Â 0.5Â Â Â Â Â Â Â Â 0.5Â Â Â Â Â Â Â Â 0.5"/&gt;</span>
+
+<span class="c26">&lt;param name="acc_update_step_size"Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  Â value= "1.0Â Â Â Â Â Â Â Â 0.0Â Â Â Â Â Â Â Â 1.0Â Â Â Â Â Â Â Â 1.0Â Â Â Â Â Â Â Â 0.5"/&gt;</span>
+
+<span class="c26">&lt;param name="uniform_speed_update_step_size"Â Â Â Â Â Â Â Â  Â value= "1.0Â Â Â Â Â Â Â Â 0.0Â Â Â Â Â Â Â Â 1.0Â Â Â Â Â Â Â Â 1.0Â Â Â Â Â Â Â Â 0.5"/&gt;</span>
+
+<span class="c55 c96">&lt;param name="stopped_vehicle_update_step_size" value= "0.5Â Â Â Â Â Â Â Â 0.0Â Â Â Â Â Â Â Â 0.5Â Â Â Â Â Â Â Â 0.5Â Â Â Â Â Â Â Â 0.5"/&gt;</span>
+|}
+
+<span></span>
+
+=== <span>5.4.7. Desired speed parameters</span> ===
+
+<span>This section defines the desired speed distribution (see section </span><span class="c25">[#h.ruh7f3ukfisy 5.3.3]</span><span>): </span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c79 c87" rowspan="1" colspan="1" |
+<span class="c4">&lt;!-- F. DESIRED SPEED</span>
+
+<span class="c4">The desired speed constrained by the posted speed limit is defined by </span>
+
+<span class="c4">Vdesired = speed_factor * Vsign * ( 1 Vvar) --&gt;</span>
+
+<span class="c4">&lt;param name="speed_factor" value="2.2352"/&gt;</span>
+
+<span class="c4">&lt;!-- Vvar is read from the table bellow --&gt;</span>
+
+<span class="c4">&lt;!-- Each column represents the following population percentile</span>
+
+<span class="c4">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 0.05 Â Â Â Â Â Â Â Â 0.15Â Â Â Â Â Â Â Â 0.25Â Â Â Â Â Â Â Â 0.35Â Â Â Â Â Â Â Â 0.45Â Â Â Â Â Â Â Â 0.55Â Â Â Â Â Â Â Â 0.65Â Â Â Â Â Â Â Â 0.75Â Â Â Â Â Â Â Â 0.85Â Â Â Â Â Â Â Â 0.95 --&gt;</span>
+
+<span class="c26">&lt;param name="speed_limit_add_on" value="Â Â Â Â Â Â Â Â -0.1911Â Â Â Â Â Â Â Â -0.0708Â Â Â Â Â Â Â Â -0.0082Â Â Â Â Â Â Â Â 0.0397Â Â Â Â Â Â Â Â 0.0810Â Â Â Â Â Â Â Â 0.1248Â Â Â Â Â Â Â Â 0.1661Â Â Â Â Â Â Â Â 0.2180Â Â Â Â Â Â Â Â 0.2745Â Â Â Â Â Â Â Â 0.3657"/&gt;</span>
+|}
+
+<span></span>
+
+=== <span>5.4.8. Visibility parameters</span> ===
+
+<span>This section defines the visibility distribution parameters: </span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c79 c87" rowspan="1" colspan="1" |
+<span class="c4">&lt;!-- G. VISIBILITY</span>
+
+<span class="c4">NOTE (Carlos): The structure of the visibility is not a mature one -&gt; Needs work</span>
+
+<span class="c4">The visibility_distance parameter is used in the car follow model to reduce the follower reaction time when subject vehicle brakes (in meter) --&gt;</span>
+
+<span class="c26">&lt;param name="visibility_distance" value="10"/&gt;</span>
+|}
+
+<span class="c12"></span>
+
+<span class="c12"></span>
+
+= <span>6. Lane Changing Models</span> =
+
+<span>SimMobility adopts the integrated driving behavior modeling framework based on the concepts of short-term goal and short-term plan proposed by Toledo </span><span class="c25">[#id.odthqjem2amx [3]]</span><span>. "Driving behavior consists of three main elements: the short-term goal, the short-term plan and the driver's actions. The short-term goal is defined by the driverâ€™s target lane. The driver constructs a short-term plan, which is defined by the target gap in the target lane that the driver wishes to use in order to accomplish his goal (i.e. move to the target lane). The actions are the 2-dimensional movements of the vehicle (accelerations and lane changes - LC) that the driver performs in order to execute the short-term plan. In the case that the driver does not intend to change lanes, he may be viewed as executing a passive plan to follow the leader or attain the desired speed. The model hypothesizes four levels of decision-making: target lane, gap acceptance, target gap and acceleration. This decision process is latent. The short-term goal (target lane) and short-term plan (target gap) are both unobservable. Only the driver's actions are observed. </span>
+
+<span>At the highest level the driver chooses a target lane. The target lane is the lane the driver perceives as best to be in. This is the choice of short-term driving goal. The current branch corresponds to a situation in which the driver decides not to pursue a LC. In this situation car following or free-flow behaviors are active based on the relations with the vehicle in front. In the case that either the right lane or the left lane are chosen, the driver evaluates the adjacent gap in the target lane and decides whether this gap can be used to execute the LC or not. If the gap is accepted, the LC is immediately executed and the short-term goal is accomplished. The acceleration the driver applies in this case is determined by car following or free-flow behavior with respect to the leader in the new lane" </span><span class="c25">[#id.odthqjem2amx [3]]</span><span>.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 610.50px; height: 309.16px">[[Image:image110.png|tomermodel2.png]]</span>
+
+[# ]
+
+<span>Figure 4 - The structure of the driving behavior model</span>
+
+<span>"If the available gap is rejected , the driver evaluates available gaps in the target lane and chooses the one that would be used to perform the desired LC. This choice defines the short-term plan that the driver would follow. The target gap choice set may include alternatives that do not correspond to specific gaps in traffic. For example, the driver may decide to look for gaps in traffic upstream of his current location (i.e. gaps between vehicles that are currently behind him) without committing to a specific gap. The acceleration the driver applies is determined such that to facilitate the execution of the short-term plan (i.e. the driver tries to position the vehicle in a way that will increase the probability that the target gap will be acceptable). The acceleration may also be constrained by car following considerations, since the LC is not immediate.</span>
+
+<span>It is worth noting that LCs and accelerations are represented differently in the model. LCs are modeled as discrete events occurring at specific points in time. Therefore, a lane changing observation (or absence of one) is assumed to take place during the time interval being modeled. The assumption, similar to Markov models, is that only one LC may be executed during each time interval. This assumption is reasonable since in reality LCs are not performed instantaneously and given that the length of time intervals is short relative to the execution time of LCs" </span><span class="c25">[#id.odthqjem2amx [3]]</span><span>. The reader is referred to </span><span class="c25">[#id.odthqjem2amx [3] ]</span><span>and </span><span class="c25">[#id.cbc32jv3k1xq [4] ]</span><span>for further technical details.</span>
+
+<span>The lane choice by the subject vehicle is specified in the file</span><span>Â </span><span class="c13 c25">[https://www.google.com/url?q=http://137.132.22.82:15012/simmob/doxy/classsim__mob_1_1MITSIM__LC__Model.html&sa=D&usg=AFQjCNE3DO4O_xAasrcm37AKbH16a_xEtA sim_mob::MITSIM_LC_Model.]</span>
+
+== <span>6.1. Vehicle state and regime variables </span> ==
+
+=== <span>6.1.1. </span><span>Status variable</span> ===
+
+<span>The </span><span class="c13">status</span><span>Â variable keeps the information on the state of the vehicle regarding its LC regime. The function </span><span class="c13">setStatus</span><span>Â resets the </span><span class="c13">status</span><span>Â variable to account for the possibility of LC regarding the connectivity regarding the vehicle's </span><span>path</span><span>. </span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 419.57px; height: 460.50px">[[Image:image111.png]]</span>
+
+[# ]
+
+<span>[https://www.google.com/url?q=https://www.lucidchart.com/documents/edit/fdd0d43d-0c85-4eb6-907a-f2aa875424b9/0?callback=close&v=553&s=612&sa=D&usg=AFQjCNFSkv1yWeHl2O7IUPS4vp4DQHVeMw Flowchart 19 - ]</span><span class="c13">setStatus</span>
+
+<span>The variable </span><span class="c13">status</span><span>Â keeps the following state conditions:</span>
+
+* <span>if the neighboring lanes are connected to the next link in the vehicles path Â (</span><span class="c13">STATUS_RIGHT_OK</span><span>, </span><span class="c13">STATUS_LEFT_OK</span><span>), set in the </span><span class="c13">setStatus</span><span>Â function mentioned above;</span>
+
+* <span>if vehicle wants to change to the right or left lane (</span><span class="c13">STATUS_RIGHT</span><span>, </span><span class="c13">STATUS_LEFT</span><span>), set in </span><span class="c13">makeLaneChangingDecision</span><span>Â function;</span>
+* <span>if vehicle is changing to the right or left lane (</span><span class="c13">STATUS_LC_RIGHT</span><span>, </span><span class="c13">STATUS_LC_LEFT</span><span>), set in </span><span class="c13">executeLC</span><span>Â function;</span>
+* <span>if a vehicle is in mandatory lane change state (</span><span class="c13">STATUS_MANDATORY</span><span>), set by the </span><span class="c13">checkForLookAheadLC</span><span>Â f</span><span>unction;</span>
+* <span>the value of the acceleration regime. Although MITSIM only considers 3 types of acceleration status values (car-following, free-flowing and emergency regimes), SimMobility accounts for a total of 12 (see section </span><span class="c25">[#h.bfqyvw5wwa02 5.1.]</span><span>Â for the variable categories);</span>
+* <span>the target gap (</span><span class="c13">STATUS_FORWARD</span><span>, </span><span class="c13">STATUS_BACKWARD</span><span>Â or </span><span class="c13">STATUS_ADJACENT</span><span>) set by function </span><span class="c13">chooseTargetGap</span><span><nowiki>;</nowiki></span>
+* <span>if a vehicle is stopped (</span><span class="c13">STATUS_STOPPED</span><span>) due to other factors besides traffic: bus stop, toll, drop off/pick up.</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">NOTE</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c42">MISSING: Implementation of the STATUS_STOPPED used along with buses for example</span>
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">PRIORITY</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c8">2</span>
+|}
+
+<span class="c12 c42"></span>
+
+<span>T</span><span>he </span><span class="c13">status_</span><span>Â variable is represented by a 32-bit hexadecimal variable and its default values defined in the </span><span class="c13">Constants.h</span><span>Â file; e.g.:</span>
+
+<span class="c13">const UINT STATUS_RIGHT = 0x00000001</span>
+
+<span>Furthermore, auxiliary functions are created to alter the correct bits in the status function ( check </span><span>class </span><span class="c13">DriverUpdateParams</span><span>)</span><span>.</span>
+
+<span></span>
+
+=== <span>6.1.2. Internal Flags</span> ===
+
+<span>Along with the above </span><span class="c13">status</span><span>Â variable, several flag variables are used internally to identify intermediate drivers states. Here, states are not integrated into a single variable as each state flag represents one individual variable:</span>
+
+* <span>The mandatory lane change tag (</span><span class="c13">FLAG_ESCAPE</span><span>Â with </span><span class="c13">FLAG_ESCAPE_RIGHT</span><span>Â and </span><span class="c13">FLAG_ESCAPE_LEFT</span><span>), </span><span>set in two functions: </span><span class="c13">checkForLC </span><span>and </span><span class="c13">checkIfLookAheadEvents.</span><span>Â Furthermore, the flag dedicated to each of the (left and right) sides are also set in the auxiliary function: </span><span class="c13">checkMandatoryEventLC</span><span><nowiki>;</nowiki></span>
+* <span>The discretionary lane change tag (</span><span class="c13">FLAG_AVOID</span><span>Â with </span><span class="c13">FLAG_AVOID_RIGHT</span><span>Â and </span><span class="c13">FLAG_AVOID_LEFT</span><span>) set in the same functions as the above mentioned </span><span class="c13">FLAG_ESCAPE</span><span><nowiki>;</nowiki></span>
+* <span>Tag that keeps track of the last LC decision made (</span><span class="c13">FLAG_PREV_LC</span><span>Â with </span><span class="c13">FLAG_PREV_LC_RIGHT</span><span>Â and </span><span class="c13">FLAG_PREV_LC_LEFT</span><span>);</span>
+* <span>Tag for feasible nosing state (</span><span class="c13">FLAG_NOSING_FEASIBLE</span><span>) set in </span><span class="c13">executeLaneChanging</span><span><nowiki>;</nowiki></span>
+* <span>Yielding state tag (</span><span class="c13">FLAG_YIELDING</span><span>Â with </span><span class="c13">FLAG_YIELDING_RIGHT</span><span>Â and </span><span class="c13">FLAG_YIELDING_LEFT</span><span>) Â </span><span class="c13">executeLaneChanging</span><span>Â and (unset) in </span><span class="c13">calcYieldingRate</span><span>Â of the acceleration models;</span>
+* <span>Nosing state tag (</span><span class="c13">FLAG_NOSING</span><span>Â with </span><span class="c13">FLAG_NOSING_RIGHT</span><span>Â and </span><span class="c13">FLAG_NOSING_LEFT</span><span>), set in </span><span class="c13">executeLaneChanging</span><span><nowiki>;</nowiki></span>
+* <span>Tag a vehicle that reaches the end of his lane (</span><span class="c13">FLAG_STUCK_AT_END</span><span>), set by </span><span class="c13">checkNosingFeasibility</span><span><nowiki>;</nowiki></span>
+* <span>Tag a vehicle that fails a lane change (</span><span class="c13">FLAG_LC_FAILED</span><span>Â with </span><span class="c13">FLAG_LC_FAILED_LEAD</span><span>Â and </span><span class="c13">FLAG_LC_FAILED_LAG</span><span>) and set by by </span><span class="c13">executeLaneChanging</span><span><nowiki>;</nowiki></span>
+
+<span></span>
+
+== <span>6.2. Lane Choice Model</span> ==
+
+<span>"The target lane model uses a multinomial logit (MNL) structure. Important variables that affect lane choices include the distance to the point where the driver must be in specific lanes in order to follow the path, the number of lane changes required to be in these lanes, the attributes of the various lanes (e.g. average speed and density of the lane, lane cost/toll), and variables that capture the conditions in the immediate vicinity of the vehicle such as the relative speeds and spacing from lead vehicles, the presence of heavy vehicles and characteristics of the driver (e.g. aggressiveness, network familiarity). If the target lane is different from the current lane, a lane change is required. Drivers then search for an acceptable gap to complete the lane change" </span><span class="c25">[#id.bfao0cngk73n [8]]</span><span>.</span>
+
+<span>"One of the main factors affecting lane choices is the need to follow the travel path. The implementation of path awareness (i.e., when do drivers become aware and begin to respond to path-following constraints) impacts the simulation results. The path awareness model in SimMobitlity ST assumes that drivers are aware of the path-plan up to a certain distance downstream of their current position. They will react to any path-following constraints that arise within a â€œlook-aheadâ€ distance and ignore those that are further downstream. The look-ahead distances are characteristics of the driver and are assumed to be randomly distributed in the driver population. This approach overcomes the excess weaving and merging maneuvers arising from late lane changes that occur when the awareness is based on the network structure (i.e. drivers are only aware of the next link(s) on their path), particularly in urban networks that are characterized by short links and paths that may require frequent turning movements" </span><span class="c25">[#id.ni6v7nt64kks [7]]</span><span>. </span>
+
+<span>The function</span><span>Â </span><span class="c13">makeLaneChangingDecision</span><span>Â represents the main function of the lane changing model. It sets bits 4-7 of the variable </span><span class="c13">status</span><span>Â described above. The fourth and fifth bit indicate current lane change status, and the bits should be masked by:</span>
+
+* <span>8=</span><span class="c13">STATUS_RIGHT</span>
+* <span>16=</span><span class="c13">STATUS_LEFT</span>
+* <span>24=</span><span class="c13">STATUS_CHANGING</span>
+
+<span>It returns a non-zero value if the vehicle needs a lane change and 0 otherwise.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 383.00px; height: 608.98px">[[Image:image89.png]]</span>
+
+[# ]
+
+<span>[https://www.google.com/url?q=https://www.lucidchart.com/documents/edit/a145f831-3611-45f8-8ed9-5dadaa99b1f2/0?callback=close&v=624&s=612&sa=D&usg=AFQjCNGgmW_jk8KtwPjrHSdjZdNMiqzEWQ Flowchart 20 - ]</span><span class="c13">[https://www.google.com/url?q=https://www.lucidchart.com/documents/edit/a145f831-3611-45f8-8ed9-5dadaa99b1f2/0?callback=close&v=624&s=612&sa=D&usg=AFQjCNGgmW_jk8KtwPjrHSdjZdNMiqzEWQ makeLaneChangingDecision]</span>
+
+<span>The Îµ is a predefined variable in the XML configuration file for the minimum speed to consider for a moving vehicle. </span><span class="c13">timeSinceTagged</span><span>Â computes the time since the vehicle has been tagged for LC for the first time for that maneuver. It is compared to a predefined variable </span><span class="c33">t</span><span class="c33 c15">0</span><span>Â set in the XML configuration file.</span>
+
+<span>The lane change model is then differentiated for vehicles with and </span><span>without a predefined path</span><span>. This differentiation is carried out using the function </span><span class="c13">path()</span><span>, (</span><span class="c48">RN_Path* path()</span><span>Â in MITSIM). If a vehicle has a predefined path, the LC model is defined by </span><span class="c13">checkForLC</span><span>Â whereas for vehicle with paths, three different functions are used: </span><span class="c13">checkIfLookAheadEvents</span><span>, </span><span class="c13">checkForLookAheadLC</span><span>Â and </span><span class="c13">checkMandatoryEventLC</span><span>. All these functions are detailed in the next section. Finally, the variable </span><span class="c13">status</span><span>Â is updated accordingly depending on the current, left or right LC preference, using the output of the above mentioned functions.</span>
+
+<span></span>
+
+=== <span>6.2.1. LC model with NO-predefined path</span> ===
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">NOTE</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c42">MISSING: Implementation of vehicles without predefined paths!!</span>
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">PRIORITY</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c8">1</span>
+|}
+
+<span class="c12 c42"></span>
+
+<span>The function </span><span class="c13">checkForLC</span><span>Â defined the LC decision when</span><span>Â a vehicle has a predefined path. Determine if this driver will start a mandatory lane change or stay in the correct lanes. This function will update bit 6-7 of status variable if necessary. This two bits indicate mandatory lane change or "suggested/required" lane changes, i.e.:</span>
+
+* <span>32 = </span><span class="c13">STATUS_MANDATORY</span>
+* <span>64 = </span><span class="c13">STATUS_SUGGESTED</span>
+
+<span>The function also returns TRUE if the above mandatory flag has been turn on, or FALSE otherwise. It determine to which lane a vehicle in a mandatory status will change to. It returns the direction of the change (-1=left, 1=right) or zero if no change.</span>
+
+<span>In MITSIM this function is called by </span><span class="c48">TS_Vehicle::makeLaneChangingDecision()</span><span>.</span>
+
+<span>At the top of the function, to </span><span>check if there is an event ahead, the function </span><span class="c13">isThereBadEventAhead</span><span>Â is used by checking if there is a critical downstream control device or event</span><span>Â (see section </span><span class="c25">[#h.zbgi2rv31aw8 6.4.2]</span><span>). This function is given by </span><span class="c48">isThereBadEventAhead</span><span>Â in MITSIM.</span>
+
+<span>The </span><span class="c13">setMandatoryStatusTag</span><span>Â function sets the variable status with the tag </span><span class="c13">STATUS_MANDATORY</span><span>Â and updates the mandatory lane change probability to 1.</span>
+
+<span>If this vehicle has to get out of current lane (</span><span class="c13">STATUS_MANDATORY</span><span>Â or </span><span class="c13"><nowiki>!STATUS_CURRENT_OK</nowiki></span><span>), the mandatory lane change logic (MLC) comes into play, and the lane choice is based on the minimum number of lane changes to an open lane (either to the left or right). If there is open lane on both sides with the same number of LC, the choice is random.</span>
+
+<span>If the vehicle is not tagged with a mandatory state, the discretionary lane change logic (DLC) comes into play. The utilities of each lane are initialized as zero, and computed only if a set of rules are verified regarding DLC tagging:</span>
+
+* <span>if the potential target lane exists and is available for the subject vehicle: lanes rules, no incident event, and variable message signs (VMS) and lane rule signs (LRS). </span>
+* <span>if the time tagged in the same direction is higher than </span><span class="c13">dlcMinTimeInLaneSameDir</span><span><nowiki>;</nowiki></span>
+* <span>if the time tagged in a different direction is higher than </span><span class="c13">dlcMinTimeInLaneDiffDir</span><span>.</span>
+
+<span></span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 407.16px; height: 732.50px">[[Image:image86.png]]</span>
+
+[# ]
+
+<span>[https://www.google.com/url?q=https://www.lucidchart.com/documents/edit/a145f831-3611-45f8-8ed9-5dadaa99b1f2/0?callback=close&v=624&s=612&sa=D&usg=AFQjCNGgmW_jk8KtwPjrHSdjZdNMiqzEWQ Flowchart 21 - ]</span><span class="c13">checkForLC</span>
+
+<span class="c13">dlcMinTimeInLaneSameDir</span><span>Â and </span><span class="c13">dlcMinTimeInLaneDiffDir</span><span>Â are predefined parameters in the XML parameter configuration file. in MITSIM this is carried out by </span><span class="c48">isReadyForNextDLC</span><span>.</span>
+
+<span>If the available conditions are met, the (exponential of the) utility of the potential target (left, right or current) is computed using the functions </span><span class="c13">LCUtilityLeft</span><span>, </span><span class="c13">LCUtilityRight</span><span>Â or </span><span class="c13">LCUtilityCurrent</span><span>, respectively. These functions are detailed in see section </span><span class="c25">[#h.t72q6wfunusn 6.4.1]</span><span>. In general, the probability of choosing each lane is given by:</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c46" rowspan="1" colspan="1" |
+[[Image:image53.png]]
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 25)</span>
+|}
+
+<span>where </span>[[Image:image54.png]]<span>is the exponential of the expected utility for lane </span><span class="c63 c115">i</span><span>.</span>
+
+<span>The calculated probabilities are then compared to a generated random random to compute the choice: -1 for left lane, 1 for right lane and 0 for current.</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">NOTE</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c72 c64 c42">It is worth noting that several 'if' conditions are implemented in the MITSIM version to account for variable message signs (VMS) and lane rule signs (LRS).</span>
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">PRIORITY</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c8">2</span>
+|}
+
+<span class="c12"></span>
+
+<span>Finally, the </span><span class="c13">FLAG_ESCAPE</span><span>Â or </span><span class="c13">FLAG_AVOID</span><span>Â are replaced by its directional counterparts (</span><span class="c13">FLAG_ESCAPE_LEFT</span><span>, </span><span class="c13">FLAG_AVOID_LEFT</span><span>Â or </span><span class="c13">FLAG_ESCAPE_RIGHT</span><span>, </span><span class="c13">FLAG_AVOID_RIGHT</span><span>) before the function returns its binary output.</span>
+
+<span></span>
+
+=== <span>6.2.2. LC model with predefined path</span> ===
+
+<span>For vehicles with pre-defined paths. three different functions are used: </span><span class="c13">checkIfLookAheadEvents</span><span>, </span><span class="c13">checkForLookAheadLC</span><span>Â and </span><span class="c13">checkMandatoryEventLC</span><span>. All these functions are detailed in the next section. </span>
+
+<span>"MITSIMLab awareness model that overcomes the limitations of the one-link awareness has been implemented in SimMobility. The model assumes that a driver is aware of the path-plan up to a certain distance downstream of the current position. The driver will react to any mandatory conditions that arise within this â€œlook-aheadâ€ distance and ignore any such considerations beyond that distance. The look-ahead distance is a characteristic of the driver, and may depend on factors such as familiarity with the path and spatial abilities. Look-ahead distances are assumed to be randomly distributed in the population of drivers. For the default implementation in SimMobility, the look-ahead distance is uniformly distributed between minimum and maximum values specified as input parameters.</span>
+
+<span>The critical operation in the implementation of the look-ahead model is mapping the lane connectivity from the vehicleâ€™s position to the look-ahead distance downstream. This is required in order to determine whether a mandatory lane change is required and, if so, in which direction. This operation is a double pass process:</span>
+
+# <span>Forward pass. Starting at the position of the vehicle, the next segments on the path are accumulated up to the look-ahead distance. The lanes in the last segment within the look-ahead distance are labeled as the target lanes. The driver will want to be in a lane that is connected to any of these lanes.</span>
+# <span>Backward pass. Starting from the target lanes and moving backwards on the path, a list of lanes connected to the target lanes is built. Next, the lanes on that list become the target lane, and the process is repeated until the connected lanes in the current segment are identified.</span>
+
+<span>The list of connected lanes in the current segment is used to determine whether a mandatory lane change is required. If the vehicleâ€™s current lane is connected, no lane change is needed. Otherwise a mandatory lane-change in the direction of the connected lanes is triggered" </span><span class="c25">[#id.ni6v7nt64kks [7]]</span><span>.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 407.00px; height: 466.10px">[[Image:image103.png]]</span>
+
+[# ]
+
+<span>[https://www.google.com/url?q=https://www.lucidchart.com/documents/edit/a145f831-3611-45f8-8ed9-5dadaa99b1f2/0?callback=close&v=624&s=612&sa=D&usg=AFQjCNGgmW_jk8KtwPjrHSdjZdNMiqzEWQ Flowchart 22 - ]</span><span class="c13">checkIfLookAheadEvents</span>
+
+<span class="c13">checkIfLookAheadEvents</span><span>Â checks for bad events that will override the lookahead distance and will set the mandatory lane change status. This function will update bit 6-7 of status variable if necessary. This two bits indicate mandatory lane change or "suggested/required" lane changes, i.e.:</span>
+
+* <span>32 = </span><span class="c13">STATUS_MANDATORY</span>
+* <span>64 = </span><span class="c13">STATUS_SUGGESTED</span>
+
+<span>In MITSIM this function is called by </span><span class="c48">TS_Vehicle::checkIfLookAheadEvents()</span><span>.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 476.00px; height: 645.33px">[[Image:image94.png]]</span>
+
+[# ]
+
+<span>[https://www.google.com/url?q=https://www.lucidchart.com/documents/edit/a145f831-3611-45f8-8ed9-5dadaa99b1f2/0?callback=close&v=624&s=612&sa=D&usg=AFQjCNGgmW_jk8KtwPjrHSdjZdNMiqzEWQ Flowchart 23 - ]</span><span class="c13">checkMandatoryEventLC</span>
+
+<span>If the </span><span class="c13">checkIfLookAheadEvents</span><span>Â returns the mandatory lane change status the </span><span class="c13">checkMandatoryEventLC</span><span>Â function is ran, and the </span><span class="c13">checkForLookAheadLC</span><span>Â otherwise.</span>
+
+==== <span>6.2.2.1. LC with mandatory status</span> ====
+
+<span>The </span><span class="c13">checkMandatoryEventLC</span><span>Â function determines the lane changing that a lookahead vehicle will try if it is constrained by an event. This function is very similar to the </span><span class="c13">checkForLC</span><span>Â function described above. It determine to which lane a vehicle in a mandatory status will change to. It returns the direction of the change (-1=left, 1=right) or zero if no change.</span>
+
+<span>In MITSIM this function is called by </span><span class="c48">TS_Vehicle::checkMandatoryEventLC</span><span>.</span>
+
+<span>The utilities of each lane are initialized as zero, and computed only if a set of rules are verified regarding DLC tagging:</span>
+
+* <span>if the potential target lane exists and is available for the subject vehicle: lanes rules, no incident event, and </span><span>variable message signs (VMS) and lane rule signs (LRS).</span><span>Â </span>
+* <span>if the time tagged in the same direction is higher than </span><span class="c13">dlcMinTimeInLaneSameDir</span><span><nowiki>;</nowiki></span>
+* <span>if the time tagged in a different direction is higher than </span><span class="c13">dlcMinTimeInLaneDiffDir</span><span>.</span>
+
+<span class="c13">dlcMinTimeInLaneSameDir</span><span>Â and </span><span class="c13">dlcMinTimeInLaneDiffDir</span><span>Â are predefined parameters in the XML parameter configuration file. Â in MITSIM this verification is carried out by </span><span class="c48">isReadyForNextDLC</span><span>.</span>
+
+<span>If the available conditions are met, the (exponential of the) utility of the potential target (left, right or current) is computed using the functions </span><span class="c13">LCUtilityLeft</span><span>, </span><span class="c13">LCUtilityRight</span><span>Â or </span><span class="c13">LCUtilityCurrent</span><span>, respectively. These functions are detailed in see section </span><span class="c25">[#h.t72q6wfunusn 6.4.1]</span><span>. In general, the probability of choosing each lane is given by </span><span class="c25">[#kix.9e03thylaiaj eq. 25]</span><span>.</span>
+
+<span>The calculated probabilities are then compared to a generated random random to compute the choice: -1 for left lane, 1 for right lane and 0 for current.</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">NOTE</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c72 c64 c42">It is worth noting that several 'if' conditions are implemented in the MITSIM version to account for variable message signs (VMS) and lane rule signs (LRS).</span>
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">PRIORITY</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c8">2</span>
+|}
+
+<span></span>
+
+<span>Finally, the </span><span class="c13">FLAG_ESCAPE</span><span>Â or </span><span class="c13">FLAG_AVOID</span><span>Â are replaced by its directional counterparts (</span><span class="c13">FLAG_ESCAPE_LEFT</span><span>, </span><span class="c13">FLAG_AVOID_LEFT</span><span>Â or </span><span class="c13">FLAG_ESCAPE_RIGHT</span><span>, </span><span class="c13">FLAG_AVOID_RIGHT</span><span>) before the function returns its binary output.</span>
+
+<span></span>
+
+==== <span>6.2.2.2. LC without mandatory status</span> ====
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 394.00px; height: 748.09px">[[Image:image96.png]]</span>
+
+[# ]
+
+<span>[https://www.google.com/url?q=https://www.lucidchart.com/documents/edit/a145f831-3611-45f8-8ed9-5dadaa99b1f2/0?callback=close&v=624&s=612&sa=D&usg=AFQjCNGgmW_jk8KtwPjrHSdjZdNMiqzEWQ Flowchart 24 - ]</span><span class="c13">checkForLookAheadLC</span>
+
+<span>In case the </span><span class="c13">checkIfLookAheadEvents</span><span>Â does not return a mandatory LC status, the </span><span class="c13">checkForLookAheadLC</span><span>Â function is called to check for discretionary LC. This function gives the LC direction when the driver is constrained by the lookahead distance.</span>
+
+<span>The difference to the previous model is that the discretionary lane change utilities are conditioned by the number of lane changes computed for the look ahead distance instead of the number of lane changes to the next link alone (as given by </span><span class="c13">isWrongLane</span><span>Â in the previous model). It first gets the list of connected lanes in the current segment and then computes the lane utilities. In MITSIM this function is called by </span><span class="c48">TS_Vehicle:: checkForLookAheadLC</span><span>.</span>
+
+<span>The utilities of each lane are initialized as zero, and computed only if a set of rules are verified regarding DLC tagging:</span>
+
+* <span>if the potential target lane exists and is available for the subject vehicle: lanes rules, no incident event, and </span><span>variable message signs (VMS) and lane rule signs (LRS).</span><span>Â </span>
+* <span>if the time tagged in the same direction is higher than </span><span class="c13">dlcMinTimeInLaneSameDir</span><span><nowiki>;</nowiki></span>
+* <span>if the time tagged in a different direction is higher than </span><span class="c13">dlcMinTimeInLaneDiffDir</span><span>.</span>
+
+<span class="c13">dlcMinTimeInLaneSameDir</span><span>Â and </span><span class="c13">dlcMinTimeInLaneDiffDir</span><span>Â are predefined parameters in the XML parameter configuration file. In MITSIM this verification is carried out by </span><span class="c48">isReadyForNextDLC</span><span>.</span>
+
+<span>If the available conditions are met, the (exponential of the) utility of the potential target (left, right or current) is computed using the functions </span><span class="c13">LCUtilityLeft</span><span>, </span><span class="c13">LCUtilityRight</span><span>Â or </span><span class="c13">LCUtilityCurrent</span><span>, respectively. These functions are detailed in see section </span><span class="c25">[#h.t72q6wfunusn 6.4.1]</span><span>. In general, the probability of choosing each lane is given by </span><span class="c25">[#kix.9e03thylaiaj eq. 25]</span><span>.</span>
+
+<span>The calculated probabilities are then compared to a generated random random to compute the choice: -1 for left lane, 1 for right lane and 0 for current.</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">NOTE</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c72 c64 c42">It is worth noting that several 'if' conditions are implemented in the MITSIM version to account for variable message signs (VMS) and lane rule signs (LRS).</span>
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">PRIORITY</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c8">2</span>
+|}
+
+<span class="c12"></span>
+
+<span>Finally, the </span><span class="c13">FLAG_ESCAPE</span><span>Â or </span><span class="c13">FLAG_AVOID</span><span>Â are replaced by its directional counterparts (</span><span class="c13">FLAG_ESCAPE_LEFT</span><span>, </span><span class="c13">FLAG_AVOID_LEFT</span><span>Â or </span><span class="c13">FLAG_ESCAPE_RIGHT</span><span>, </span><span class="c13">FLAG_AVOID_ RIGHT</span><span>) before the function returns its binary output.</span>
+
+<span class="c12"></span>
+
+== <span>6.3. Executing the lane change</span> ==
+
+<span>Along with the lane choice model, the </span><span class="c13">executeLaneChanging</span><span>Â function forms the core lane change model. It checks if the gaps for a lane change is acceptable and executes it. Â </span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 378.45px; height: 706.50px">[[Image:image99.png]]</span>
+
+[# ]
+
+<span>[https://www.google.com/url?q=https://www.lucidchart.com/documents/edit/a145f831-3611-45f8-8ed9-5dadaa99b1f2/0?callback=close&v=624&s=612&sa=D&usg=AFQjCNGgmW_jk8KtwPjrHSdjZdNMiqzEWQ Flowchart 25 - ]</span><span class="c13">executeLaneChanging</span>
+
+<span>Before the above logic is implemented, the vehicle checks if there is an incident in the target lane within the incident zone (two car length from the incident), using the </span><span class="c13">isInIncidentArea</span><span>Â function. If that's the case, no LC is executed and the vehicle stays in the current lane.</span>
+
+<span>Then, the function starts to collect the gaps on the target lane (left or right) regarding the lead and lag vehicles (in current or next segment), using the </span><span class="c13">gapDistance</span><span>Â function.</span>
+
+<span>Then, the function checks is both lead and lag gaps are larger than the critical gap, calculated with the </span><span class="c13">lcCriticalGap</span><span>Â function (see section </span><span class="c25">[#h.u9s60ylva9u 6.5.1.]</span><span>). If one of the gaps is not acceptable, a </span><span class="c13">FLAG_LC_FAILED</span><span>Â is set and the function then checks if a lane-change is still possible under the nosing model.</span>
+
+<span>If the vehicle is not nosing already, but already within the nosing distance (a parameter predefined in the configuration XML file), the function computes a new nosing probability using the function</span><span>Â </span><span class="c13">lcNosingProb</span><span>Â (see section </span><span class="c25">[#h.z6r7f4vaj4gd 6.4.5]</span><span>)</span><span>.</span>
+
+<span>If the probability results in a nosing decision, the function then checks if the nosing is possible. If first updates the reaction time (</span><span class="c13">cfTimer</span><span>) to a smaller value and then checks if the nosing is feasible (</span><span class="c13">checkNosingFeasibility</span><span>, see section </span><span class="c25">[#h.sd8rgmr6bwmw 6.4.3]</span><span>) the other vehicle is willing to yield (</span><span class="c13">willYield</span><span>, see section )</span><span>. If these conditions are satisfied, the function updates both vehicles nosing and yielding flags, but only proceeds with the lane change manoeuvre if the gaps are larger than a minimum nosing LC gaps predefined in the configuration XML file.</span>
+
+<span>The </span><span class="c13">LCexecution</span><span>Â function (</span><span class="c48">excution</span><span>Â â€œ gotoâ€ section of the </span><span class="c48">executeLaneChanging</span><span>Â function of MITSIM) represents of the lane change follows the following logic:</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 238.50px; height: 342.20px">[[Image:image81.png]]</span>
+
+[# ]
+
+<span>[https://www.google.com/url?q=https://www.lucidchart.com/documents/edit/a145f831-3611-45f8-8ed9-5dadaa99b1f2/0?callback=close&v=624&s=612&sa=D&usg=AFQjCNGgmW_jk8KtwPjrHSdjZdNMiqzEWQ Flowchart 26 - ]</span><span class="c13">LCexecution</span>
+
+<span>Although MITSIM simulated lane changes instantly, SimMobilit ST accounts for progressive lane changes maneuvers. The vehicle moves to the side lane with constant lateral speed.</span>
+
+== <span>6.4. Auxiliary Functions</span> ==
+
+=== <span>6.4.1. Lane Utility </span><span>functions</span> ===
+
+<span>"This model describes driversâ€™ choice of lane they would want to travel in. A driver chooses one of up to three alternatives: to stay in the current lane (</span><span class="c33">CL</span><span>) or to target changing either to the right lane (</span><span class="c33">RL</span><span>) or to the left lane (</span><span class="c33">LL</span><span>). The estimated systematic utilities of the current, right and left lane, respectively, for driver </span><span class="c33">n</span><span>Â at time </span><span class="c33">t</span><span>Â are given by:</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c46" rowspan="1" colspan="1" |
+
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 26)</span>
+|}
+
+<span></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c46" rowspan="1" colspan="1" |
+[[Image:image55.png]]
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 27)</span>
+|}
+
+<span></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c46" rowspan="1" colspan="1" |
+[[Image:image56.png]]
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 28)</span>
+|}
+
+<span></span>
+
+<span>where, </span>[[Image:image57.png]]<span>Â is the distance from the position of vehicle </span><span class="c33">n</span><span>Â at time </span><span class="c33">t</span><span>Â to the point where it needs to be in a specific lane (i.e. its exit point from the freeway); </span>[[Image:image58.png]]<span>Â are dummy indicators of the number of lane changes required to follow the path (</span><span class="c33">i</span><span><nowiki>=1 for one lane change required,...);</nowiki></span><span>Â </span>[[Image:image59.png]]<span class="c12">Â is an individual specific error term, which is assumed to be standard normally distributed in the population (the term </span>[[Image:image60.png]]<span class="c12">Â should be added to all equations); </span>[[Image:image61.png]]<span class="c12">Â and </span>[[Image:image62.png]]<span class="c12">Â are right lane and left lane gap acceptance expected maximum utilities, respectively (the term </span>[[Image:image63.png]]<span class="c12">should be added for the LL and RL equations) (NOT IMPLEMENTED IN MITSIM!)</span><span class="c12"><nowiki>;</nowiki></span><span>Â drivers' perception and awareness of path plan considerations is accounted for drivers who exit the freeway using the next off-ramp, as opposed to drivers who will use subsequent exits; as with the impact of the distance, explanatory variables are generated by interaction of a next-exit dummy variable with the number of lane changes required: the indicator variables </span>[[Image:image64.png]]<span>Â and </span>[[Image:image65.png]]<span>Â are therefore given by:</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c65" rowspan="1" colspan="1" |
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 303.23px; height: 170.50px">[[Image:image100.png|4.png]]</span>
+| class="c59" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 29)</span>
+|}
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 429.01px; height: 617.50px">[[Image:image90.png]]</span>
+
+[# ]
+
+<span>Flowchart 27 - Generic flowchart for </span><span class="c13">LCUtilityLeft</span><span>, </span><span class="c13">LCUtilityRight</span><span>, and </span><span class="c13">LCUtilityCurrent</span>
+
+<span>The target lane choice probabilities are defined by a logit model and the details of its derivation along with of the above equations can be found in </span><span class="c25">[#id.odthqjem2amx [3]]</span><span><nowiki>; the speed (</nowiki></span>[[Image:image66.png]]<span>) and spacing (</span>[[Image:image67.png]]<span>) of the front vehicle (only appearing in the utility of the current lane) capture the likely satisfaction of the driver with conditions in the current lane; </span>[[Image:image68.png]]<span>Â is a dummy variable that is equal to 1 if either lead or lag vehicles are heavy. The tailgating dummy variable </span>[[Image:image69.png]]<span>Â captures drivers' tendency to move out of their current lane if they are being tailgated, i.e, when gap behind is less or equal to 10m, and level of service is A, B or C; Levels of service definitions are based on densities </span><span class="c25">[#kix.vz8hwogju8cd [6]]</span><span><nowiki>; the variable </nowiki></span>[[Image:image70.png]]<span>Â captures density conditions in an extended neighborhood in the target lane; the right-most lane dummy variable </span>[[Image:image71.png]]<span>Â captures the preference of freeway drivers to avoid the right-most lane because of the merging and weaving activity that takes place in that lane.</span>
+
+<span>The above equations are integrated within the following functions: </span><span class="c13">LCUtilityLeft</span><span>, </span><span class="c13">LCUtilityRight</span><span>, and </span><span class="c13">LCUtilityCurrent</span><span>.</span>
+
+<span>The function </span><span class="c13">isWrongLane</span><span>Â finds which lane is correct for a vehicle and outputs the number of lane changes needed to reach it:</span>
+
+* <span>-n = number of lane changes to right required;</span>
+* <span>0 = this lane is fine;</span>
+* <span> n = number of lane changes to left required.</span>
+
+<span>The 'correct lane' lane may not be the lane vehicle is in, but must be in the same link that vehicle is in. This function is used in a case statement to compute part of the utility function related to the terms </span>[[Image:image57.png]]<span>, </span>[[Image:image58.png]]<span>, </span>[[Image:image64.png]]<span>Â and </span>[[Image:image65.png]]<span>. In MITSIM this function is given by </span><span class="c48">TS_Lane::isWrongLane</span><span>.</span>
+
+<span>Finally, the formulation presented above (</span><span class="c25">[#id.odthqjem2amx [3]]</span><span>) was extended to account for when the vehicle ahead is a bus and there is a bus stop ahead. The utility function of the (left, right and current) lane has an additional variable (</span><span class="c13">busAheadDummy</span><span>) and parameter (</span>[[Image:image72.png]]<span>) Â that is set to 1 for disincentive to be applied in the utility.</span>
+
+<span>The value of all parameters of the lane utility functions are specified in the XML configuration file (see section </span><span class="c25">[#h.bsq25gwd1on2 6.6]</span><span>).</span>
+
+<span class="c12"></span>
+
+=== <span>6.4.2. Event detection function</span> ===
+
+<span>The function </span><span class="c13">isThereBadEventAhead</span><span>Â detects if the current lane is ending or if it has (or is connected downstream to a lane that has) a critical control device or incident. This could be a red light sign or active incident.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 374.35px; height: 509.50px">[[Image:image93.png]]</span>
+
+[# ]
+
+<span>Flowchart 28 - Generic flowchart for </span><span class="c13">isThereBadEventAhead</span>
+
+<span>Â It returns:</span>
+
+* <span>-1 = bad event and requires a mandatory lane change</span>
+* <span>0 = nothing serious</span>
+* <span>1 = bad event and requires a discretionary lane </span><span>change</span>
+
+<span>The function call itself the function </span><span class="c13">isThereBadEventInList</span><span>Â that loops </span><span>downstream control devices or incidents on a predefined lane and find if there is any event blocking the lane or requires a lane change. Â It returns:</span>
+
+* <span>-1 = bad event and requires a mandatory lane change</span>
+* <span>0 = nothing serious</span>
+* <span>1 = bad event and requires a discretionary lane change</span>
+
+<span>This f</span><span>unction also updates the visibility distance and the distance to stop variable.</span>
+
+=== <span>6.4.3. Check for nosing feasibility</span> ===
+
+<span>The </span><span class="c13">checkNosingFeasibility</span><span>Â function is used by </span><span class="c13">executeLaneChanging</span><span>Â to check if a nosing is feasible or not, returning 1 if the vehicle can nose in or 0 otherwise.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 396.07px; height: 718.50px">[[Image:image120.png]]</span>
+
+[# ]
+
+<span>Flowchart 29 - </span><span class="c13">checkNosingFeasibility</span>
+
+<span>The feasibility of the nosing regime relies in the available gaps, the needed acceleration/deceleration, the nosing state of lead and lag vehicles on the target lane and the willingness to yield of the lag vehicle.</span>
+
+<span class="c13"></span>
+
+=== <span>6.4.4. Willingness to yield</span> ===
+
+<span>The function </span><span class="c13">willYield</span><span>Â is used by </span><span class="c13">executeLaneChanging</span><span>Â to check if a vehicle is willing to yield or not, returning TRUE if the vehicle is willing to yield or FALSE otherwise.</span>
+
+<span>The function depends on the predefined probabilities to yield to none, 1, 2 and 3 or more vehicles; these probabilities are specified in the parameter configuration XML file (see section </span><span class="c25">[#h.bsq25gwd1on2 6.6]</span><span>)</span><span>. Is is represented by the </span><span class="c48">[MLC Yielding Probabilities]</span><span>Â field in the </span><span class="c48">paralib.dat</span><span>Â file of MITSIMLab.</span>
+
+<span></span>
+
+=== <span>6.4.5. Nosing probability</span> ===
+
+<span>The nosing probability function </span><span class="c76 c104">lcNosingProb</span><span>, computes the probability of initiating a forced merging state (nosing) and draws a output boolean, with true when the vehicle switches to a forced merging state, false otherwise.</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c46" rowspan="1" colspan="1" |
+[[Image:image73.png]]
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 30)</span>
+|}
+
+<span></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c46" rowspan="1" colspan="1" |
+[[Image:image74.png]]
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 31)</span>
+|}
+
+<span>where </span><span class="c18">Î²</span><span class="c18 c15">0</span><span>, </span><span class="c18">Î²</span><span class="c18 c15">1</span><span>Â and Â </span><span class="c18">Î²</span><span class="c18 c15">3</span><span>Â are predefined parameters in the configuration XML files; </span>[[Image:image75.png]]<span>Â is the relative speed between the subject vehicle and the lead vehicle on the target lane, </span>[[Image:image76.png]]<span>is the variable remaining distance impact, a function of the remaining distance to the point at which lane change must be completed by (</span><span class="c76 c104">dis2stop</span><span>), which is used to capture the fact that the remaining distance does not impact a driver's merging behavior when it is greater than a certain threshold, while at small values, drivers become more concerned and hence more aggressive; </span>[[Image:image77.png]]<span>Â is the total (lead lag) gaps; and </span>[[Image:image78.png]]<span>is a dummy variable equal to 1 if the current lane is not on the vehicle path, and 0 otherwise. This formulation was derived and modified from </span><span class="c25">[#id.35m7t3bwfi0i [2]]</span><span>Â </span><span>(Chapter 6, Table 6.9). All needed parameters are specified in the parameter configuration XML file (see section </span><span class="c25">[#h.bsq25gwd1on2 6.6]</span><span>).</span>
+
+<span></span>
+
+== <span>6.5. Gap Model</span> ==
+
+<span>"The gap acceptance model in MITSIMLab is probabilistic, where the available gaps are compared against the critical gaps. The model defines the lead and lag gaps as the clear spacing between the subject vehicle and the lead and lag vehicles in the adjacent lane, respectively. A gap is acceptable only if the lead and lag gaps are acceptable (i.e. available gap â‰¥ critical gap). Critical gaps are assumed to be log-normally distributed, where the mean is a function of explanatory variables, which include the relative speeds of the lead and lag vehicles.</span>
+
+<span>The drivers that cannot change lanes immediately select a short-term plan to perform the desired lane change. Short-term plans are defined by the various traffic gaps in the target lane. The target gap choice probabilities are modeled with an MNL structure where the trade-offs among different attributes of the gap (e.g. gap size, distance to the gap etc.) are accounted for" </span><span class="c25">[#id.bfao0cngk73n [8]]</span><span>.</span>
+
+<span></span>
+
+=== <span>6.5.1. Target gap choice</span> ===
+
+<span>The </span><span class="c13">chooseTargetGap</span><span>Â function makes the choice of the target gap (forward, backward or adjacent) depending on the gap utilities. The function does not output any value but updates the value of the </span><span class="c13">STATUS</span><span>Â variable with the chosen target gap.</span>
+
+<span>The general expression of the target gap utility function (</span><span class="c13">gapExpOfUtility</span><span>) is the following:</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c46" rowspan="1" colspan="1" |
+[[Image:image79.png]]
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 32)</span>
+|}
+
+<span>where </span><span class="c1">dis</span><span>Â is the gap distance, </span><span class="c1">dx</span><span class="c1 c15">gap</span><span>Â is the distance to gap, </span><span class="c1">dv</span><span>Â is the relative speed, </span><span class="c18">Î´</span><span class="c1 c86">hv</span><span>Â is a dummy variable accounting for the presence of an heavy vehicle (1 if vehicle on TL is heavy, zero otherwise), </span><span class="c1">rand</span><span>Â a normal random number, and Â </span><span class="c18">Î²</span><span class="c18 c15">0</span><span>, </span><span class="c18">Î²</span><span class="c18 c15">1</span><span>, </span><span class="c18">Î²</span><span class="c18 c15">2</span><span>, </span><span class="c18">Î²</span><span class="c18 c15">3</span><span>, </span><span class="c18">Î²</span><span class="c18 c15">4</span><span>Â and </span><span class="c18">Î²</span><span class="c18 c15">5</span><span>Â are fixed parameters defined in the same file (see section </span><span class="c25">[#h.bsq25gwd1on2 6.6]</span><span>).</span>
+
+<span>The computation of the variables used in the above equation depend on the relative position of the vehicles on the current and target lane.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 432.00px; height: 674.67px">[[Image:image92.png]]</span>
+
+[# ]
+
+<span>Flowchart 30 - </span><span class="c13">chooseTargetGap</span>
+
+<span></span>
+
+=== <span>6.5.2. Critical Gaps</span> ===
+
+<span>The critical gaps are calculated using the function </span><span class="c13">lcCriticalGap</span><span>. The computation of the critical gap is presented in more detail in </span><span class="c25">[#id.odthqjem2amx [3]]</span><span>.</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 271.00px; height: 341.33px">[[Image:image102.png]]</span>
+
+[# ]
+
+<span>Flowchart 31 - </span><span class="c13">lcCriticalGap</span>
+
+<span>The critical gap (Gr</span><span class="c15">critical</span><span>) is first computed using the following equation:</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c46" rowspan="1" colspan="1" |
+[[Image:image80.png]]
+| class="c30" rowspan="1" colspan="1" |
+[# ]<span class="c31">(eq. 33)</span>
+|}
+
+<span>where </span><span class="c18">Î”</span><span class="c1">V</span><span>Â is the speed difference between the subject vehicle and the lead/lag vehicle on the target lane. The parameters of the above equation are different for the lag and lead gaps. Â All needed parameters are specified in the parameter configuration XML file (see section </span><span class="c25">[#h.bsq25gwd1on2 6.6]</span><span>).</span>
+
+<span class="c84"></span>
+
+== <span>6.6. Lane changing Parameters</span> ==
+
+<span>SimMobility ST has simple structures to save most of the parameters used in the previous models. However, these parameters are not input during runtime or simulation loading, but specified in the code.</span>
+
+=== <span>6.6.1. General lane change parameters</span> ===
+
+<span>For the minimum time in lane that controls high frequency of LC is set by:</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c23" rowspan="1" colspan="1" |
+<span class="c43">&lt;!-- H. LANE CHANGE MODEL PARAMETERS --&gt;</span>
+
+<span class="c76 c81">&lt;!-- H.1. Minimum time in lane --&gt;</span><span class="c72 c76 c92">Â  Â  Â  Â  Â  Â  Â  Â  Â  </span>
+
+<span class="c37">&lt;param name="min_time_lane" value=" 3.0 #minimum time in lane (s)"/&gt;</span>
+|}
+
+=== <span>6.6.2. Look ahead distance parameters</span> ===
+
+<span>The look ahead distance is used in the lane selection model and is drawn from a uniform distribution Â defined by (used in section </span><span class="c25">[#h.w58p69e1a5dv 6.2.2]</span><span>):</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c23" rowspan="1" colspan="1" |
+<span class="c76 c81">&lt;!-- H.2. Look ahead distance parameters--&gt; </span><span class="c72 c76 c92">Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â  Â </span>
+
+<span class="c37">&lt;param name="look_ahead" value="</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 400.0 Â  Â  Â  Â  Â #lower bound(m) </span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 1500.0 Â  Â  Â  Â  #upper bound(m)</span>
+
+<span class="c37">"/&gt;</span>
+|}
+
+<span></span>
+
+=== <span>6.6.3. Lane utility model parameters</span> ===
+
+<span>The next section of the XML configuration file defines the parameters of the lane utility model described </span><span>in section </span><span class="c25">[#h.t72q6wfunusn 6.4.1]</span><span>.</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c23" rowspan="1" colspan="1" |
+<span class="c43">&lt;!-- H.3 Lane utility Model</span>
+
+<span class="c43">This model describes driversâ€™ choice of lane they would want to travel in. A driver chooses one of up to three alternatives: to stay in the current lane ( CL ) or to target changing either to the right lane ( RL ) or to the left lane ( LL ) --&gt;</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â &lt;param name="lane_utility_model" value="</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 3.9443 Â # current lane constant</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â -0.3213 Â # right lane constant</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â -1.1683 Â # right most lane dummy</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 0.0 Â  Â  # currently unused</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 0.0633 Â # front vehicle speed (all lanes)</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â -1.0 Â  Â  # bus following dummy</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 0.0058 Â # front vehicle spacing</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â -0.2664 Â # heavy neighbor in lane</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â -0.0088 Â # density in laneÂ Â Â Â Â Â Â Â </span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â -3.3754 Â # tailgate</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â  Â  Â Â Â Â Â Â Â Â Â 10 Â  Â  Â # gap behind threshold for tailgate dummy (meters)</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 19 Â  Â  Â # density threshold for tailgate dummyÂ Â Â Â Â Â Â Â </span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â -2.3400 Â # one lane change required</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â -4.5084 Â # two lane changes required</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â -2.8257 Â # each additional lane change required</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â -1.2597 Â # next exit, one lane change required</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â -0.7239 Â # next exit, each additional lane changes required</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â -0.3269 Â # distance to exit</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â "/&gt; </span>
+|}
+
+<span></span>
+
+=== <span>6.6.4. Critical gap model parameters parameters definition</span> ===
+
+<span>Defines parameters of additional gap acceptance model in section </span><span class="c25">[#h.u9s60ylva9u 6.5.2]</span><span><nowiki>:</nowiki></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c23" rowspan="1" colspan="1" |
+<span class="c43">&lt;!-- Â I. GAP MODEL PARAMETERS --&gt;</span>
+
+<span class="c43">&lt;!-- Â I.1 CRITICAL GAP MODEL PARAMETERS</span>
+
+<span class="c76 c81">Once a driver has decided to change lanes, he/she will examine adjacent gaps and deem them acceptable or unacceptable for merging. Below are parameters to describe driver (critical) gap acceptance using Tomer model:</span>
+
+<span class="c37">&lt;param name="critical_gaps_param" value="</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 0.5 Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â # lead gap - constant</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â -0.231Â Â Â Â Â Â Â Â # lead gap - negative speed difference</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â -2.700Â Â Â Â Â Â Â Â # lead gap - positive speed difference</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 1.112Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â # lead gap - standard deviation</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 0.5 Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â # lag gap - constant</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 0.000 Â Â Â Â Â Â Â Â Â # lag gap - negative speed difference</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 0.2 Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â # lag gap - positive speed difference</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 0.742Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â # lag gap - standard deviation</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 6.0Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â # max speed difference</span>
+
+<span class="c37">"/&gt;</span>
+|}
+
+<span></span>
+
+=== <span>6.6.5. Target gap model parameters</span> ===
+
+<span>Defines the parameters values in the target gap utility model (</span><span class="c13">chooseTargetGap</span><span>) presented in section </span><span class="c25">[#h.cnx0ki2arw6x 6.5.1]</span><span>. This values are different from the ones presented in </span><span class="c25">[#id.odthqjem2amx [3]]</span><span>.</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c23" rowspan="1" colspan="1" |
+<span class="c43">&lt;!-- Â I.2 GAP UTILITY MODEL PARAMETERS</span>
+
+<span class="c43">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â const Â dis2gap gap-size gap-velÂ Â Â Â Â Â Â Â front-dummy--&gt;</span>
+
+<span class="c37">&lt;param name="GAP_PARAM_0" value=Â Â Â Â Â Â Â Â "-1.230,-0.482,0.224,-0.0179,2.10"/&gt; Â  #back</span>
+
+<span class="c37">&lt;param name="GAP_PARAM_1" value=Â Â Â Â Â Â Â Â " 0.000, 0.000,0.224,-0.0179,2.10"/&gt; Â  #adj</span>
+
+<span class="c50">&lt;param name="GAP_PARAM_2" value=Â Â Â Â Â Â Â Â "-0.772,-0.482,0.224,-0.0179,2.10"/&gt; Â  #fwd</span>
+|}
+
+<span></span>
+
+=== <span>6.6.6. Nosing and yielding parameters</span> ===
+
+<span>The main threshold parameters for the yielding and nosing states are defined in a specific section of the XML file (see</span><span>Â section </span><span class="c25">[#h.240tv41v9jj8 6.4]</span><span>):</span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c23" rowspan="1" colspan="1" |
+<span class="c43">&lt;!-- Â J. NOSING AND YIELDING MODEL PARAMETERS --&gt;</span>
+
+<span class="c43">&lt;!-- Â J.1. NOSING AND YIELDING THRESHOLDS --&gt;</span>
+
+<span class="c37">&lt;param name="nosing_param" value="</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  Â 1.0Â Â Â Â Â Â Â Â # time horizon (second) for constant acc</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  Â 0.5Â Â Â Â Â Â Â Â # constant</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  Â 0.6Â Â Â Â Â Â Â Â # coef for number of lanes</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  Â 0.1Â Â Â Â Â Â Â Â # coef for time (in minutes) since tagged</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  Â 0.2Â Â Â Â Â Â Â Â # max prob one on ramp lane drop, incident, red LUS, etc</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  Â 1.0 Â # max prob two in connection to next link</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 300.0Â Â Â Â Â Â Â Â # max yielding time (seconds)</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 180.0Â Â Â Â Â Â Â Â # max stuck time (seconds)</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â 600.0 Â # max distance for nosingÂ Â Â Â Â Â Â Â </span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  40.0 Â # min distance for nosing</span>
+
+<span class="c37">"/&gt;</span>
+|}
+
+<span class="c12"></span>
+
+<span>The next section defines the parameters values for the nosing probability, and the reduction of reaction time during the nosing/yielding (see section </span><span class="c25">[#h.240tv41v9jj8 6.4]</span><span>): </span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c23" rowspan="1" colspan="1" |
+<span class="c43">&lt;!-- J.2. NOSING MODEL PARAMETERS --&gt;</span>
+
+<span class="c37">&lt;param name="kazi_nosing_param" value="-3.159 Â 0.313 Â -0.027 Â 2.050 Â 0.028 Â 0.6"/&gt;</span>
+
+<span class="c37">&lt;param name="CF_CRITICAL_TIMER_RATIO" value="0.5"/&gt;</span>
+|}
+
+<span>The next section defines the parameters values for the yielding probability (see section </span><span class="c25">[#h.240tv41v9jj8 6.4]</span><span>): </span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c23" rowspan="1" colspan="1" |
+<span class="c43">&lt;!-- J.2. YIELDING MODEL PARAMETERS </span>
+
+<span class="c37">&lt;param name="LC_Yielding_Model" value="</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  Â  0.13 Â  Â # None</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  Â  0.71 Â  Â # Upto 1</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  Â  0.13 Â  Â # 2</span>
+
+<span class="c37">Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â Â  Â  0.03 Â  Â # 3</span>
+
+<span class="c50">"/&gt;</span>
+|}
+
+<span class="c12"></span>
+
+= <span>7. Intersection Behaviour</span> =
+
+<span>TO BE UPDATED.</span><sup>[#cmnt2 [b]]</sup>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 523.50px; height: 307.94px">[[Image:image115.png]]</span>
+
+== <span>Description of intersection network structure and other components</span><sup>[#cmnt3 [c]]</sup> ==
+
+<span>1). Class TurningSection</span>
+
+<span>TurningSection are attached with multinode. Agent get turning information from Multi Node.<br /></span><span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 337.33px; height: 244.00px">[[Image:image109.png]]</span>
+
+<span>2) conflicts<br /> Â  </span>
+
+# <span>conflict lanes Â ,each lane has target conflict lanes , store in std::map<br />map&lt;lane*,vector&lt;lane*&gt; &gt;</span>
+# <span>conflict point,</span>
+
+<span style="overflow: hidden; display: inline-block; margin: 0.00px 0.00px; border: 0.00px solid #000000; transform: rotate(0.00rad) translateZ(0px); -webkit-transform: rotate(0.00rad) translateZ(0px); width: 386.50px; height: 276.57px">[[Image:image121.png]]</span>
+
+== <span>Intersection Driving Model</span> ==
+
+<span>The model for intersection driving is based on the â€˜Proactive Anticipatory Gap Acceptanceâ€™ model used in MITSIMLab. The model works in the following manner:</span>
+
+# <span>â€˜Tagâ€™ a vehicle once it reaches within the stopping distance from an intersection. The stopping distance is based on the vehicleâ€™s current speed. The total stopping distance for a vehicle is calculated as follows:</span>
+
+<span>Dstopping = Dreaction Dbraking</span>
+
+<span>Dreaction = vtreaction</span>
+
+<span>Dbraking=v2(2g)</span>
+
+<span>where,</span>
+
+<span>v = vehicle speed,</span>
+
+<span>Î¼ = coefficient of friction (typically assumed as 0.7)</span>
+
+<span>g = acceleration due to gravity</span>
+
+# <span>Depending on the intended trajectory of the vehicle in the intersection (passing straight through, making a turn), set the desired speed of the vehicle. The desired speed is the maximum permissible speed for the given road section and the intended maneuver.</span>
+# <span>Start considering gaps. This is done in the following steps:</span>
+
+# <span class="c47">Identify conflict vehicles:</span>
+
+# <span>Identify movements that have higher priority than the tagged vehicle.</span>
+# <span>Identify the lanes that these movement will be using.</span>
+# <span>Identify the first vehicle in each short-listed lane.</span>
+
+# <span class="c47">Predict gaps:</span>
+
+# <span>Based on the current speeds of the vehicles, calculate the arrival time of the conflict vehicles at the conflict zone.</span>
+# <span>Calculate the minimum gap using the shortest arrival time.</span>
+
+# <span class="c47">Evaluate gap and decide acceleration:</span>
+
+# <span>Accept the gap if it is greater than the critical gap, else reject it.</span>
+# <span>If the gap is accepted, calculate the required acceleration. Otherwise, calculate the required deceleration.</span>
+
+== <span>Intersection Behaviour Parameters</span> ==
+
+<span>Needs Text</span>
+
+= <span>8. Route choice model</span> =
+
+<span></span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c40"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">NOTE</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c72 c64 c42">MISSING: Explain the route choice model in SimMobility (from Mid-term!)</span>
+|- class="c10"
+| class="c36" rowspan="1" colspan="1" |
+<span class="c41 c63">PRIORITY</span><span class="c42"><nowiki>: </nowiki></span>
+| class="c54" rowspan="1" colspan="1" |
+<span class="c8">1</span>
+|}
+
+<span class="c12"></span>
+
+<span class="c12"></span>
+
+= <span>9</span><span>. Other parameters</span> =
+
+<span>The next section defines other parameters used by the simulator: </span>
+
+[# ][# ]
+
+{| class="c5"
+|- class="c10"
+| class="c23" rowspan="1" colspan="1" |
+<span class="c43">&lt;!-- K. OTHERS --&gt;</span>
+
+<span class="c76 c81">&lt;!-- minimum speed to consider for a moving vehicle m/s--&gt;</span>
+
+<span class="c50">&lt;param name="min_speed" value="0.1"/&gt;</span>
+|}
+
+<span class="c12"></span>
+
+<span></span>
+
+= <span>10</span><span>. References</span> =
+
+[# ]
+
+<span>[1] Yang, Q. (1997). A Simulation Laboratory for Evaluation of Dynamic Traffic Management Systems. Massachusetts Institute of Technology, Cambridge, USA, 1997.</span>
+
+[# ]<span>[2] Ahmed, K. (1999). Modeling Driversâ€™ Acceleration and Lane Changing Behavior. PhD Thesis. Massachusetts Institute of Technology, Cambridge, USA, 1999.</span>
+
+[# ]
+
+<span>[3] Toledo, T. (2003). Integrated Driving Behavior Modeling. Phd. Thesis. Massachusetts Institute of Technology, Cambridge, USA, 2003.</span>
+
+[# ]
+
+<span>[4] Choudhury, C. F. (2007). Modeling Driving Decisions with Latent Plans. Environmental Engineering. Massachusetts Institute of Technology, Cambridge, USA, 1999.</span>
+
+[# ]
+
+<span>[5] </span><span>Yang, Q. and Koutsopoulos, H. N. (1996) â€œA Microscopic Simulator for Evaluation of Dynamic Traffic Management Systems,â€ Transportation Research C, Vol. 4, No. 3, pp 113-129, 1996.</span>
+
+[# ]
+
+<span>[6] </span><span>Highway Capacity Manual</span><span>. </span><span>[https://www.google.com/url?q=http://en.wikipedia.org/wiki/Transportation_Research_Board&sa=D&usg=AFQjCNF2ir8vv_0-6JvXsiCWVhvjyr0cQw Transportation Research Board]</span><span>, Washington, D.C. 2000.</span><span>[https://www.google.com/url?q=http://en.wikipedia.org/wiki/Special:BookSources/0309066816&sa=D&usg=AFQjCNGgPIIgiXWLqE4A07ZEULko-JMBXg ISBN 0-309-06681-6]</span><span>.</span>
+
+[# ]
+
+<span>[7] Ben-Akiva, M. E., Cortes, M., Davol, A., Koutsopoulos, H. N. and Toledo, T. (2001) "Mitsimlab: Enhancements and applications for urban networks". 9th World Conference on Transportation Research (WCTR), Seoul, South Korea.</span>
+
+[# ]
+
+<span>[8] Ben-Akiva, M. E., Koutsopoulos, H. N., Toledo, T., Yang, Q., Choudhury, C. F., Antoniou, C., Balakrishna, R. (2010) "Traffic Simulation with MITSIMLab". </span><span class="c64 c85">Fundamentals of Traffic Simulation, </span><span>[https://www.google.com/url?q=http://link.springer.com/bookseries/6161&sa=D&usg=AFQjCNGddutTVNYXbzADOcdzmGVRVNZvBQ International Series in Operations Research &amp; Management Science, ]</span><span>Volume 145 2010, </span><span>[https://www.google.com/url?q=http://link.springer.com/search?facet-author=%22Jaume+Barcel%C3%B3%22&sa=D&usg=AFQjCNHovKxi5RdQ0FrdAgtc9X9N1RoKEg Jaume BarcelÃ³ (Eds.)]</span><span>, </span><span>ISBN: 978-1-4419-6141-9</span>
+
+<span></span>
+
+<span></span>
+
+<span></span>
+
+<div>
+
+<span class="c42"></span>
+
+</div><div class="c57">
+
+[#cmnt_ref1 [a]]<span class="c31"> neerajmdeshmukh@gmail.com This one needs update also</span>
+
+</div><div class="c57">
+
+[#cmnt_ref2 [b]]<span class="c31">Section to be updated neerajmdeshmukh@gmail.com</span>
+
+</div><div class="c57">
+
+[#cmnt_ref3 [c]]<span class="c31">This will then be moved to the road netwrok section</span>
+
+</div>
+
+=OLD=
+<br> 
+
+= Driving Behaviour Models  =
+
+<br> 
+
+== Acceleration Model  ==
+
+== Lane Changing Mode  ==
+
+=== ''Lane-changing model in freeways''  ===
+
+=== ''Lane selection in Urban Arterials'' [ [[#References|2]],[[#References|3]] ]  ===
+
+A driver in the arterial mainline is likely to target the lane that he/she perceives to be the best considering a variety of factors. However, in absence of acceptable gaps it may be difficult for the driver to immediately move to the target lane. Once the gap is acceptable the driver starts the lane changing maneuver. The completion of the lane change may not be instantaneous though. That is, even if the adjacent gap in the direction of the target lane is acceptable, it may take some time to physically move to the new lane (in arterials this time has been found to range from 3.4 to 13.6 seconds with a mean duration of 6.0 seconds (Hetrick 1997)). A lane change is observed in the direction of the chosen target lane (in presence of an acceptable adjacent gap) when the execution of the lane change has been completed (center point of the vehicle has passed the lane boundary). The lane changing maneuver of drivers in the arterial mainline can thus be defined as a three stage decision:<br> 
+
+#Choice of target lane 
+#Decision to accept available gaps 
+#Execution of the lane change
+
+The target lane selection and gap acceptance levels are unobserved and only the completion of the execution of the lane change is observed. The structure of the model is shown in Figure 1 with a hypothetical scenario of a four lane road with the driver in Lane 3. 
+
+<br> 
+
+--[[User:Cami|Cami]] 06:05, 16 September 2014 (UTC) Needs Charisma Figure 
+
+<br> 
+
+In the hypothetical scenario, if the driver is in Lane 3, a choice of Lane 3 as the target lane means that the driver has decided not to pursue a lane change and to continue in the current lane. If the driver perceives that moving to another lane would improve the condition, he/she chooses that lane as the target lane. In the above example, the immediate direction of lane shift for the driver is the left lane if either Lane 1 or 2 is chosen as the target lane, while it is the right if Lane 4 is chosen as the target lane. If the target lane is different than the current lane, the driver evaluates the gaps in the corresponding adjacent lane in the direction of the target lane. The available lead and lag gaps in the adjacent lane are compared with respective critical gaps (unobserved) and the driver decides to accept or reject the gap. For the gap to be acceptable, both the lead and the lag gaps have to be acceptable, i.e. greater than the respective critical gap values. Even if the driver perceives that the gap is acceptable, the execution of the lane change may take some time. In the trajectory data, the completion of the lane change is manifested as an execution decision of the driver. In presence of acceptable gaps, the driver can either decide to complete the lane change in a given instant and move to the adjacent lane (Change Right or Change Left), or not to execute the lane change in that instant and stay in the current lane (No Change). In instances when the driver chooses the current lane as the target lane or chooses a different lane as the target lane but does not find the gaps acceptable in the immediate lane in the direction of he target lane, he/she does not consider the execution step (probability of execution is zero), and the driver is observed in the current lane (No Change). This decision process is repeated at every time step. The first two steps in the decision process, target lane choice and gap acceptance, are latent. Only the driver's final actions, constituting no lane change or lane change execution to the left or right, are observed. Latent choices are shown as ovals, and observed ones are shown as rectangles. The model components are detailed below: 
+
+<br>'''Target Lane Selection<br>'''At the highest level of lane changing, the driver chooses the lane with the highest utility as the target lane. The target lane choice set constitutes all available lanes in the roadway. Due to closely spaced turns and lane use restrictions (e.g. turn-only and no-turn lanes) in urban arterials, path-plan variables are likely to have a significant impact on target lane choice. The network familiarity of the driver as well as his/her planning capabilities is likely to affect the path-plan variables. For example, a driver who is not familiar with the network and/or does not plan-ahead may not take into account the path-plan considerations before getting very close to the turn. A continuous plan-ahead distance is integrated in the model structure to address the heterogeneity in plan-ahead distance among drivers.<br>In addition to path-plan considerations, the target lane utilities of a driver are likely to be affected by many other factors. Examples include lane attributes (queue lengths, average speeds, and queue discharge rates), inertia to stay in the current lane, proximity of a lane to the current lane of the driver, neighborhood variables (presence of other vehicles and their actions, relative position and speed of the subject vehicle with respect to neighboring vehicles), geometric elements of the roadway, driving style and capabilities etc.<br>The total utility of lane l as a target lane for driver n at time t can be expressed by:<br> 
+
+<br> 
+
+--[[User:Cami|Cami]] 06:05, 16 September 2014 (UTC) Incomplete 
+
+== Intersection driving behaviour  ==
+
+=== ''General Framework: Proactive Anticipatory Gap Acceptance Model''  ===
+
+Drivers approaching an intersection are confronted with the decision of how to negotiate their intended maneuver in the intersection. To make this decision, drivers have to assess vehicle positions and speeds in other approaches to the intersection as well as their own desired speed within the intersection. Drivers play a very active role and make complicated choices during the intersection crossing/turning driving. For example:<br> 
+
+#Drivers do not only make accept/reject crossing decisions but also adjust their speeds and acceleration rates to enable themselves to accept gaps. Modeling this decision is essential for models used in a microscopic simulation context where the basic variables are speed and acceleration. 
+#In the gap evaluation process, drivers do not make their decisions based on actual gaps, because these are unknown at the time the decision is made. Instead, they estimate available gaps by predicting the behavior of vehicles in conflicting movements. 
+#Drivers’ acceleration decisions are constrained by an upper bound on desired maneuvering speed. This speed may be a function of the type of maneuver (e.g. crossing, right turn, left turn) and the geometry of the intersection.
+
+The model implemented in MITSIMLab that explicitly addresses the above considerations has been implemented in SimMobility [ [[#References|1]] ]. In the first step of the model, the vehicle is tagged as approaching an intersection. This is done at a distance from the intersection related to the stopping distance of the vehicle and the visibility of the intersection. The tagging distance is randomly distributed over the population of drivers. Once a vehicle is tagged, it starts adjusting its speed to the intersection. A maximum desired maneuver speed is defined for each vehicle. This speed is based on the specifics of the maneuver the vehicle is about to undergo in the intersection and a random component. A tagged vehicle starts to consider gaps along with the other constraints (car following, traffic signals, etc.) when making acceleration decisions. This primarily concerns the first vehicle in the lane approaching an intersection, but is also applied in a restricted way to following vehicles to allow several vehicles to use the same gap should the gap size allow it. The consideration of gaps consists of three components:<br> 
+
+#Identifying conflicting vehicles. The driver identifies conflicting vehicles that need to be yielded to. The implementation is based on the hierarchy of right-of-way in the intersection. The vehicle identifies the movements that have priority over its own, identifies the lanes that these movements would be using to approach the intersection, and identifies the first vehicle in each of these lanes. 
+#Predicting gaps. Once the conflicting vehicles are identified, the driver predicts the available gaps. The prediction of gaps is based on the arrival times of the vehicle and the conflicting vehicles at the conflict zone. The vehicle’s own arrival time prediction is conditional on the acceleration the driver would apply. Since the driver cannot know how other drivers will behave, the prediction of their arrival times is based only on their current speeds. The gap to which the driver reacts is the minimum gap among all conflicting movements. 
+#Evaluating gaps and deciding acceleration. Having predicted the available gap, the driver evaluates it, decides whether to accept it or not, and applies the appropriate acceleration. The gap acceptance decision is based on comparison of the existing gap with a critical gap. This critical gap is movement-specific, and randomly distributed between drivers.
+
+For the default implementation in SimMobility, the critical gap is normally distributed around a mean specified as an input parameter. In the current implementation, the driver tries to maximize the probability that the available gap will be acceptable by adjusting speed and acceleration to create the largest possible gap. Other driving constraints set the limits of acceleration. If the gap is unacceptable, even under optimal arrival timing at the intersection, the driver will decelerate in order to be able to stop at the stop line. The logic is summarized by the following flowchart: 
+
+<br> 
+
+[[Image:ProActiveGap Interection.png|center|450px|Proactive Anticipatory Gap Acceptance Model for Interection Driving Behavior]] 
+
+In the next sections the different model components are presented in detail. 
+
+=== ''Vehicle approach and speed adaptation''  ===
+
+The acceleration to adapt the speed when approaching an intersection is stored and computed by:<br> <syntaxhighlight lang="cpp" enclose="div">
+aI = calcIntersectionRate(intersection , myMove)
+</syntaxhighlight> 
+
+This acceleration is set along the other accelerations in the function <span class="tex2jax_ignore"><span class="tex2jax_ignore"><span class="tex2jax_ignore"><span class="tex2jax_ignore"><code lang="cpp"><nowiki>makeAcceleratingDecision</nowiki></code></span></span></span></span>, where the most critical acceleration is chosen by the driver, following the logic: [[Image:Acc Approach Inter.png|center|600px|calcIntersectionRate function]] 
+
+The core approaching acceleration rate is set by <span class="tex2jax_ignore"><span class="tex2jax_ignore"><span class="tex2jax_ignore"><span class="tex2jax_ignore"><code lang="cpp"><nowiki>calcIntersectionRate</nowiki></code></span></span></span></span> function which uses the <span class="tex2jax_ignore"><span class="tex2jax_ignore"><span class="tex2jax_ignore"><span class="tex2jax_ignore"><code lang="cpp"><nowiki>intersection</nowiki></code></span></span></span></span> class with the intersection specific data (see class details [[Modelling Manual#Intersections|here]]) ande the specific turning/crossing movement of the subject vehicle: 
+
+[[Image:CalcIntersectionRate.png|center|550px|calcIntersectionRate function]] 
+
+The above function retrives the maximum acceleration if it has a leading vehicle at less than 10m or the <span class="tex2jax_ignore"><span class="tex2jax_ignore"><span class="tex2jax_ignore"><span class="tex2jax_ignore"><code lang="cpp"><nowiki>brakeToTargetSpeed</nowiki></code></span></span></span></span> acceleration based on the remaining distance and the turning/crossing speed at the intersection. It is used in the generic
+
+=== ''Identify confliting movements''  ===
+
+
+= Vehicle Loading  =
+
+SimMobility allows the user to set the time and position of a vehicles' trip. Due to this, it is possible that two or more vehicles occupy the same starting position at a given time. The loading queue allows the vehicles to enter the simulation in a relatively organized manner. 
+
+Initially all drivers are in the loading queue. This is specified by setting ''Driver::isVehicleInLoadingQueue'' to ''true''. At every frame tick (DriverFacets::frame_tick()), we check whether the driver in question is in the loading queue and if so, we try to find if there is an empty space on the road at its starting position. The function ''DriverFacets::findEmptySpaceAhead()'' uses the AuraManager to retrieve a list of nearby agents and scans through it to check for available space. If space is found, we simply set ''Driver::isVehicleInLoadingQueue'' to false, as the vehicle movement is done only when the vehicle is not in the queue. 
+
+[[Image:NearbyAgents.jpg|center|800px|Nearby agents]] 
+
+The function ''DriverFacets::findEmptySpaceAhead()'' first retrieves a list of nearby agents from the AuraManager by providing the search space defined by look behind and look ahead distances. It then iterates through this list ignoring agents that are not Drivers (or BurDrivers) and does the following: 
+
+*Calculate the available gap between the current driver and the nearby driver as follows: <math>availableGap = currentDriver.distanceToSegmentEnd - nearbyDriver.distanceToSegmentEnd</math>
+
+*If the available gap is positive, it means the other driver is ahead of the current driver. Calculate the required gap as follows: <math>requiredGap = (2 * currentDriver.vehicleLength) + (currentDriver.headway * currentDriver.initialSpeed)</math>
+
+*If the available gap is negative, the other driver is behind the current driver. Calculate the required gap as follows: <math>requiredGap = (2 * nearbyDriver.vehicleLength) + (nearbyDriver.headway * nearbyDriver.currentSpeed)</math>
+
+*If for any nearby driver, the gap is insufficient, we discontinue the search as keep the vehicle in the loading queue. Only when all nearby vehicles are outside the required gap, ''Driver::isVehicleInLoadingQueue'' is set to ''false''.
+
+However, the position information held by the AuraManager is stale by one tick. Hence, in the first frame tick (when the vehicle is in loading queue), the AuraManager doesn't know the position of the vehicle in question and hence cannot find the nearby vehicles. Due to this, we initially set ''isVehiclePositionDefined'' to ''false''. This is set to ''true'' only at the end of the first tick and in the next tick we are able to check for space availability. As you can see, there isn't really a separate ''queue''. The queue refers to sequence in which the agents are processed. This sequence is defined by a priority queue based on their simulation start times.
+
+= Traffic Management and Surveillance  =
+
+Text 
+
+== Traffic control<br>  ==
+
+Li Qu Doccument on adaptive traffic lights: [[Image:Adaptive Control LiQu.pdf|pdf]]<br> 
+
+<br>
+= demos =
+1. yielding and nosing
+ http://youtu.be/FiE44QfmAFw
+
+cars with yellow color doing nosing;
+red color yielding;
+blue color normal;
+
+   create by:
+   simmobility branch short_fix_driver_max commit 943a6feb4b7130561e2   (update when merge to master)
+   config file: data/scenario_nosing_yielding.xml
+   visulaizer branch visual-qt5.0 commit f3c98109395d
+
+= References  =
+
+#Ben-Akiva, M. E., Cortes, M., Davol, A., Koutsopoulos, H. and Toledo, T., 2001. "MITSIMLab: Enhancements and applications for Urban Networks". ''Proceedings of the 9th World Conference on Transport Research'', Seoul, Korea, 22 to 27 July 2001. [[http://trid.trb.org/view.aspx?id=698932 link ]] [ [[:File:UNETWRK.PDF|pdf]] ] 
+#Choudhury, C., 2007. ''Modeling Driving Decisions with Latent Plans''. PhD Thesis. Massachusets Institute of Technology.[[http://dspace.mit.edu/handle/1721.1/42220 link]] [[http://dspace.mit.edu/bitstream/handle/1721.1/42220/230939274.pdf?sequence=1 pdf]] 
+#Choudhury, C., Ramanujam, V., Ben-Akiva, M. E.'', ''2008."A lane changing model for urban arterials".''Proceedings of the 3rd International Symposium on Transport Simulation'' (IST08), August 2008, Queensland, Australia. [[http://trid.trb.org/view.aspx?id=886211 link]]<br>

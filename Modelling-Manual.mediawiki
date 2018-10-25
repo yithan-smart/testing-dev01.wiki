@@ -1,0 +1,91 @@
+== Overall Design  ==
+
+"The main structure of the traffic simulation model is an iteration of functions at specified frequencies (time-based) or when certain events occur (event-based). The simulation logic is summarized in the flowchart in Figure XXXX.<br>The simulation starts with the loading of simulation parameters, the road network description, and the scenario definition. Initialization of communication with the traffic urveillance and management modules also occurs. Once the simulator is initialized, an iterative procedure begins. The tasks performed within each iteration include:<br>1. Update the state of traffic signals, signs, and incidents.<br>2. Update routing tables and calculate shortest paths to all destinations.<br>3. Read new origin-destination (OD) trip tables and generate corresponding virtual vehicle queues at the origin nodes.<br>4. Load vehicles from the virtual queues into the network.<br>5. Update vehicles acceleration rates and make necessary lane changes.<br>6. Advance vehicles to new positions and update their speeds. If a vehicle activatesa sensor, the corresponding measures (speed, occupancy, etc.) are recorded by the surveillance system module. At the end of a lane, a vehicle is either removedfrom the network (if it arrives at its destination) or handed to the downstream lane.<br>7. Update the display if the graphical user interface (GUI) is enabled.<br>8. Calculate MOE and/or send network states to external MOE or GUI modules.<br>9. Update the simulation clock and move to next iteration."
+
+== General Software Design  ==
+
+Text 
+
+<br> 
+
+== Models Structure  ==
+
+Text 
+
+<br> 
+
+== Models Components  ==
+
+objects, agents... 
+
+<br> 
+
+=== DataBase  ===
+
+Text<br>
+
+<br>
+
+=== Long-Term Simulator  ===
+
+[[Control and Operation Systems]]<br>
+
+<br>
+
+=== Short-Term Simulator ===
+
+Text<br>
+
+== Models Description  ==
+
+=== [[SimMobility Short Term]] ===
+=== [[SimMobility Mid Term]] ===
+=== [[SimMobility Long Term]] ===
+
+== Input Files  ==
+
+List input files
+
+=== The Road Network  ===
+
+The [[Road Network|road network section]] contains information about the following:<br> 
+
+:*Nodes 
+:*Links 
+:*Segments 
+:*Lanes 
+:*Lane connections 
+:*Sensors 
+:*Traffic controls 
+:*Toll plazas 
+:*Bus stops
+
+== Simulation Engine  ==
+
+Text 
+
+<br>
+
+== Integration Between Simulation Levels  ==
+
+=== Short - Mid Terms ===
+
+Text
+
+=== Mid - Long term  ===
+
+Text
+
+<br>
+
+== Input/output  ==
+
+Text, MOPs 
+
+<br> 
+
+== Calibration and Validation  ==
+
+Text 
+
+<br>

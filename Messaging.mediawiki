@@ -1,0 +1,199 @@
+== Description ==
+<br />
+Messaging is a design pattern (architectural) which defines how different actors can communicate with each other.
+Basically, there are various approaches but the most well-known are:
+:1- '''Publisher-Subscriber''', used for data distribution/notification.
+:2- '''Request-Response''', used for task distribution ''(example: HTTP protocol).''
+:3- '''One-Way''', used when it is necessary to send a message and the sender does not need to receive the reply to continue its work. ''(Example: UDP protocol)''
+<br />
+In ''SimMobility'' this pattern can be useful for cases which it is necessary to exchange messages asynchronously/synchronously but keeping the code loosed coupled. 
+<br />
+'''Simple use case:''' ''Agent 1'' wants to send a message to ''Agent 2'', but it does not want to wait by the response to continue its work. 
+<br />
+<br />
+== Implementation ==
+<br />
+<br />
+Figure 1, shows that both roles ''(Sender and Receiver)'' are included in the same abstract class '''MessageReceiver'''.
+<br />
+<p align="center">
+  <img src="images/500px-Messaging-ClassDiagram.png" alt="framework image" height="400" width="400"/>
+</p>
+<center>
+'''Figure 1''' -  Class diagram.
+</center>
+<br />
+There are three methods which are necessary to keep in mind:
+:1- '''ReadMessage''', reads a new asynchronous ''Message'' from the queue and call ''HandleMessage()'' method passing the new message.
+:2- '''Post''', posts a message in the receiver queue and do not wait for a response. '''Important!''' Receiver '''manages''' the given message object pointer (delete included). ''(Asynchronous)''
+:3- '''Send''', sends a messages in the receiver will process the message immediately . '''Important!''' Receiver '''does not manage''' the given object reference because it is a synchronous call. ''(Synchronous)''
+<br />
+In Figure 3, it is perceptible the communication sequence between other components and '''MessageReceiver''' components.
+<br />
+<p align="center">
+  <img src="images/500px-MessagingPattern-SeqDiagram.png" alt="framework image" height="400" width="400"/>
+</p>
+<center>
+'''Figure 3''' -  Asynchronous Messaging sequence diagram.
+</center>
+<br />
+<br />
+== How to use it ==
+<br />
+1- Check requirements and understand if this pattern is the one that you are looking for.<br />
+2- Identify the roles inside the code. ''Who is the Receiver'' and ''Who is the Sender''. This is very important before you start coding.<br />
+3- Identify all messages that are necessary to exchange.<br />
+4- Start the implementation: 
+:4.1- Create '''Message''' specialization:
+<br />
+<blockquote>
+<font size="3">
+<source lang="cpp">
+//HPP
+#pragma once
+#include "message/Message.hpp"
+
+namespace sim_mob {
+
+    namespace my_namespace {
+
+        enum MyMessageType {
+            HELLO_WORLD,
+            WHO_ARE_YOU
+        };
+
+        class MyMessage : public messaging::Message {
+        public:
+            MyMessage(const std::string& data);
+            MyMessage(const MyMessage& orig);
+            virtual ~MyMessage();
+            
+            const std::string& GetData() const;
+        private:
+            std::string data;
+        };
+    }
+}
+
+//CPP
+#include "MyMessage.hpp"
+
+using namespace sim_mob::messaging;
+using namespace sim_mob::my_namespace;
+
+MyMessage::MyMessage(const std::string& data)
+: data(data){
+}
+
+MyMessage::MyMessage(const MyMessage& orig)
+: data(orig.data){
+}
+
+MyMessage::~MyMessage() {
+}
+
+const std::string& MyMessage::GetData() const {
+    return data;
+}
+</source>
+</font>
+</blockquote>
+<br />
+:4.2- Create '''MessageReceiver''' specialization:
+::4.2.1- Identify the right place to read all asynchronous messages using the method ''ReadMessage()''.
+<br />
+<blockquote>
+<font size="3">
+<source lang="cpp">
+//HPP
+#pragma once
+#include "messaging/MessageReceiver.hpp"
+
+namespace sim_mob {
+
+    namespace my_namespace {
+
+        class MyMessenger : public messaging::MessageReceiver {
+        public:
+            MyMessenger();
+            virtual ~MyMessenger();
+
+            /**
+             * Update method to update the state of the messenger.
+             * @param currTime
+             */
+            virtual void Update(timeslice currTime);
+        protected:
+
+            /**
+             * Handles all messages Sync and Async.
+             */
+            virtual void HandleMessage(messaging::MessageReceiver::MessageType type,
+                    messaging::MessageReceiver& sender, const messaging::Message& message);
+        };
+    }
+}
+
+//CPP
+
+#include "MyMessenger.hpp"
+#include "MyMessage.hpp"
+
+using namespace sim_mob::my_namespace;
+using namespace sim_mob::messaging;
+
+MyMessenger::MyMessenger(){
+}
+
+MyMessenger::~MyMessenger() {
+}
+
+void MyMessenger::Update(timeslice now) {
+    int messageCounter = 0;
+    do {
+        messageCounter++;
+       /*Automatically handles the message using the method HandleMessage*/
+    } while (ReadMessage());
+}
+
+void MyMessenger::HandleMessage(MessageReceiver::MessageType type, MessageReceiver& sender,
+        const Message& message) {
+	
+	const MyMessage& msg = static_cast<const MyMessage&> (message);
+	switch (type) {
+	    case MyMessage::HELLO_WORLD:
+        {
+		   LogOut("Hello World: " << msg.GetData() << endl);
+           break;
+        }
+		case MyMessage::WHO_ARE_YOU:
+        {
+            LogOut("Who are you: " << msg.GetData() << endl);
+            break;
+        }
+        default:break;
+    }
+}
+</source>
+</font>
+</blockquote>
+<br />
+:4.3- Post or send a new message using the '''MessageReceiver''' interface.
+<br />
+<blockquote>
+<font size="3">
+<source lang="cpp">
+/*Asynchronous*/
+myReceiver.Post((MessageReceiver::MessageType)MyMessage::HELLO_WORLD, 
+				this, new MyMessage("Hello buddy."));
+
+OR 
+
+/*Synchronous*/
+myReceiver.Send((MessageReceiver::MessageType)MyMessage::WHO_ARE_YOU, 
+				this, MyMessage("Who are you?"));
+</source>
+</font>
+</blockquote>
+<br />
+<br />

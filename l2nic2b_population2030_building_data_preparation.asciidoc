@@ -1,0 +1,45 @@
+
+1. Aggregate the households by postcode in 2030 and Export the table named as HH_postcode.
+
+   SELECT COUNT(hhID), Postcode
+   FROM population_2030.households
+   GROUP BY postcode;
+
+   Question: What is the difference between schema Population_2030 (4356000) and population_2030_Sept2017 (2042410)???
+
+2. Aggregate the dwelling units by postcode in 2030. 
+   a. Aggregate the dwelling units by postcode in the year 2012, assume that these residential dwelling units remain in 2030.
+
+ (based on data from hpc---synpop12_latest---synpop12_latest.fm_unit_res, SQL saved in file "")
+Join with table "Building match"  using "fm_building_id" get sla_building_id.
+Join with table "Sla_building" using "sla_building_id" get address_id.
+Join with table "sla_address" using "address_id" get "sla_postcode".
+Aggregate the dwelling units by postcode.
+
+   b. Estimate dwelling units in new buildings in the year 2030.
+Equation: (Dwelling units=Residential floor space/Units_count).
+48Server---Simmobility_l2nic2b---Synpop30.buildingpostcode_2030_svy21
+
+3. Compare number of dwelling units and number of households.
+
+4. Summarize the statistics, stored in the output file of SPSS.
+Summarize the statistics and distribution of empty dwelling units.
+Summarize the spatial distribution of these empty units according to the distribution of postcodes.
+
+5. Conclusion
+There are many available empty dwelling units in the east and west sides of Singapore. (Perhaps due to low accessibility of central areas and public transit nodes).
+This might be a chance for making maximal utilization of empty dwelling lots by providing them a better connection to the transport nodes using AVs.
+
+Summary Questions
+      1. Number of postcodes in households_2030 are very few (39976), there might be many spatial units missing... (There 
+    are in total 124289 items of postcodes in Singapore according to the Websites)
+      2. There are also postcodes are 7 digits?
+
+
+Query to format building data 
+https://docs.google.com/spreadsheets/d/1Yhb8kZ7e9VB8u6yd53YYb5qcDN35B7toMl_zBBUM4ho/edit#gid=1888046629
+
+
+
+
+
