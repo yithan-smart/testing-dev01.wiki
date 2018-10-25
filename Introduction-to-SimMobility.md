@@ -40,4 +40,4 @@ The key to multi-scale integration in SimMobility is a single database model tha
 SimMobility is entirely developed in C++, using boost threads library, for parallelization, and MPI (message passing interface) library, for distribution. It is able to do runtime load balancing by taking advantage of individual agent’s context (e.g. neighbor agents can be grouped together; agent of similar type can be grouped together). It also allows network decomposition with MPI distribution. Put together, SimMobility takes advantage of state-of-the-art computational efficiency tools to increase scalability. 
  
  
-[< PREVIOUS PAGE (Outline)](https://github.com/smart-fm/simmobility/wiki/) &nbsp; &nbsp; &nbsp; &nbsp; [NEXT PAGE (Installation)> ](https://github.com/smart-fm/simmobility/wiki/Simmobility-Installation)
+[< PREVIOUS PAGE (Outline)](SimMobility-User-Wiki) &nbsp; &nbsp; &nbsp; &nbsp; [NEXT PAGE (Installation)> ](Simmobility-Installation)
