@@ -1,34 +1,34 @@
 SimMobility is an integrated simulation platform for analyzing future mobility scenarios. This wiki contains the information about the models and the software developed for the simulator. <br>
-* [Overview of SimMobility](/wiki/Introduction-to-SimMobility)  
+* [Overview of SimMobility](Introduction-to-SimMobility)  
 
-* [Installation Instructions](/wiki/Simmobility-Installation)  
+* [Installation Instructions](Simmobility-Installation)  
 
-* [Inputs and Outputs](/wiki/Input-Output)  
+* [Inputs and Outputs](Input-Output)  
 
-* [Running SimMobility](/wiki/Running-SimMobility)  
+* [Running SimMobility](Running-SimMobility)  
 
-* [Software Architecture](/wiki/SimMobility-Software-Architecture)
+* [Software Architecture](SimMobility-Software-Architecture)
 
 * Modeling Manual
-    - [Short-term](/wiki/Short-Term-Framework)
-    - [Mid-term](/wiki/Mid-Term-Framework)
+    - [Short-term](Short-Term-Framework)
+    - [Mid-term](Mid-Term-Framework)
     - [Long-term](https://github.com/smart-fm/lt-data/wiki)
     - Integration
-    - [Closed-loop Implementation](/wiki/Closed-loop-implementation-in-SimMobility)
+    - [Closed-loop Implementation](Closed-loop-implementation-in-SimMobility)
 
-* [Case Studies](/wiki/Case-Studies) 
+* [Case Studies](Case-Studies) 
 
 * Simulation Output Visualisation
-     - [Graphical User Interface - DynaVis](/wiki/Simulation-output-visualization)
-     - [Plotting the output](/wiki/Plotting-the-output)
+     - [Graphical User Interface - DynaVis](Simulation-output-visualization)
+     - [Plotting the output](Plotting-the-output)
 
-* [User Training](/wiki/User_training)
+* [User Training](User_training)
 
-* [Related Projects](/wiki/Projects)
+* [Related Projects](Projects)
 
-* [Publications](/wiki/Publications-on-SimMobility)
+* [Publications](Publications-on-SimMobility)
 
-* [On going Development](/wiki/Mobility-Service)
+* [On going Development](Mobility-Service)
 \
 \
-    [NEXT PAGE (Overview) >](/wiki/Introduction-to-SimMobility)
+    [NEXT PAGE (Overview) >](Introduction-to-SimMobility)
