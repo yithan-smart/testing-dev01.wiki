@@ -158,6 +158,7 @@ The `supply` holds the configuration settings that are specific to supply simula
             <pt_stop_stats file="ptstopstats.csv"/>
             <subtrip_metrics file="subtrip_metrics.csv" enabled="true"/>
             <screen_line_count file="screen_line_count.csv" enabled="true" interval="900"/>
+            <microsim_output enabled="true" segFilter="get_microsim_output_segment_id()" />
         </output_statistics>
 
         <!-- link category wise parameters used in speed density function -->
