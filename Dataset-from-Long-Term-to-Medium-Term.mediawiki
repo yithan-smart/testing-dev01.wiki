@@ -1,3 +1,0 @@
-<p align="center">
-  <img src="images/Long_Mid_DataSet.JPG" alt="framework image" />
-</p>

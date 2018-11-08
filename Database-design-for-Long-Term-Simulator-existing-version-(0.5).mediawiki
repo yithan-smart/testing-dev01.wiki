@@ -1,5 +1,0 @@
-This database schema is from UrbanSim. For SimMobility the data model will be modified but this is the starting point.
-
-<p align="center">
-  <img src="images/Database_baseline_2001_.png" alt="framework image" />
-</p>
