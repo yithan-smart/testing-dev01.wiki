@@ -3,7 +3,7 @@ To run Smart Mobility Controller the following configurations are required in th
 ## configuration in simulation.xml 
 
 * **controller id**: id to which drivers are subscribed in the `taxi_fleet` table in the database.
-* **controller type**: types are specified in the xml file. For more info about the each controller click [here](https://github.com/smart-fm/simmobility/wiki/Mobility-Service)
+* **controller type**: types are specified in the xml file. For more info about the each controller click [here](https://github.com/yithan-smart/testing-dev01/wiki/Mobility-Service)
 * **vehicleIds**: not used anymore
 * **scheduleComputationPeriod**: This value indicates the number of time ticks after which controller will compute the schedule. e.g. in Mid-term if this value set to 1 means every 5 sec the schedule will be computed. in short-term the same configuration indicates it will compute the schedule every 100ms
 * **maxFleetSize**: taxi_fleet table will contains the fleet but the overall fleet size can be configured through this configuration. e.g. if taxi_fleet stored procedure returns 20K drivers and maxFleetSize=10K then the simulation will run only with 10K drivers, if taxi_fleet stored procedure returns 5K and maxFleetSize=10K then the simulation will run only with 5K drivers

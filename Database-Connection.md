@@ -1,7 +1,7 @@
 SimMobility uses open source database PostgreSQL. It is better to install the database in the same server where the simulation will run if it is a large simulation otherwise network delay may cause slower simulation time. SimMobility is distributed with demo data which should be restored and connect with SimMobility code. If the simulation need to run for a new city then need to create a new database and populate the necessary data for the simulation. 
 
 Check [postgresql download](https://www.postgresql.org/download/) and for front-end [pgAdmin](https://www.pgadmin.org)
-<br>For more information about the SimMobility database schema and functions click [here](https://github.com/smart-fm/simmobility/wiki/Database-Design)
+<br>For more information about the SimMobility database schema and functions click [here](https://github.com/yithan-smart/testing-dev01/wiki/Database-Design)
 
 Steps to create and connect to a new SimMobility Virtual City database:
 * Download and instal PostgreSQL database (its a free software) into your server

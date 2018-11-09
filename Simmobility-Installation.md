@@ -1,6 +1,6 @@
 ### Instructions for installing and executing SimMobility
 
-Note: if you are not using a Linux machine, please refer to [this page on VM installation](https://github.com/smart-fm/simmobility/wiki/Installing-Virtual-Machine) before proceeding:
+Note: if you are not using a Linux machine, please refer to [this page on VM installation](https://github.com/yithan-smart/testing-dev01/wiki/Installing-Virtual-Machine) before proceeding:
 
 The following instructions have been tested on Ubuntu 14.04 and 16.04. The pre-compiled executable may not always be the latest version. Therefore, in order to use the most current implementation OR to install a specific branch (e.g., freight) refer to the [New Developer's Guide][1] for instructions on building SimMobility from source and maintaining your installation.
 
@@ -21,7 +21,7 @@ The following instructions have been tested on Ubuntu 14.04 and 16.04. The pre-c
    ```
 5. File any issues on the GitHub [issue tracker][2].  
 
-[1]: https://github.com/smart-fm/simmobility/wiki/New-Developers'-Guide
+[1]: https://github.com/yithan-smart/testing-dev01/wiki/New-Developers'-Guide
 [2]: https://github.com/smart-fm/simmobility/issues
 
 Library version for Ubuntu 16.04
@@ -90,5 +90,5 @@ Boost 1.67 must be compiled from source for it to work properly on ubuntu 18.04
 
 \
 \
-[< PREVIOUS PAGE (Introduction)](https://github.com/smart-fm/simmobility/wiki/Introduction-to-SimMobility/) &nbsp; &nbsp; 
-[ | OUTLINE | ](https://github.com/smart-fm/simmobility/wiki) &nbsp; &nbsp; [NEXT PAGE (In/Outputs)> ](https://github.com/smart-fm/simmobility/wiki/Input-Output)
+[< PREVIOUS PAGE (Introduction)](https://github.com/yithan-smart/testing-dev01/wiki/Introduction-to-SimMobility/) &nbsp; &nbsp; 
+[ | OUTLINE | ](https://github.com/smart-fm/simmobility/wiki) &nbsp; &nbsp; [NEXT PAGE (In/Outputs)> ](https://github.com/yithan-smart/testing-dev01/wiki/Input-Output)

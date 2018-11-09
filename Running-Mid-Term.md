@@ -12,7 +12,7 @@ All three components are part of the same SimMobility code base and can be execu
 where `<SimMobility_Medium_executable>` is the name of your executable, depending on the way you compiled (e.g., it can be `./Release/SimMobility_Medium`, `./Debug/SimMobility_Medium` or `./SimMobility_Medium`).
 
 
-Withinday normal simulation and supply are always executed together. Preday is executed separately by simply switching a configuration setting in simrun_MidTerm.xml. Steps to set-up and run simmobility are available [here] (https://github.com/smart-fm/simmobility/wiki/Simmobility-Installation).
+Withinday normal simulation and supply are always executed together. Preday is executed separately by simply switching a configuration setting in simrun_MidTerm.xml. Steps to set-up and run simmobility are available [here] (https://github.com/yithan-smart/testing-dev01/wiki/Simmobility-Installation).
 
 This document takes a closer look at running mid-term and explains the sequence of executions to be done to run one full cycle of preday, withinday+supply and feedback. The diagram below shows at a high level the sequence of executions to be done when running mid-term. It also shows the data transfers that take place after executing each component. 
 The execution sequence is shown with solid arrows and the data flow is shown in dotted arrows.  
@@ -20,7 +20,7 @@ The execution sequence is shown with solid arrows and the data flow is shown in 
 
 Each execution step is explained below along with corresponding config settings. 
 ### 1. Preday logsum
-The choice (behavioral) models in preday are dependent on one another for [logsums] (https://github.com/smart-fm/simmobility/wiki/Logsums). Logsums are required from tour mode and mode-destination models and day pattern  models. Before running the preday to generate the activity schedules of each agent, we need to pre-compute logsums for those agents from these models. The logsums of an agent are later used to generate an activtiy schedule for the agent. Logsum computation is not required every time we run preday; it is required only if there are 
+The choice (behavioral) models in preday are dependent on one another for [logsums] (https://github.com/yithan-smart/testing-dev01/wiki/Logsums). Logsums are required from tour mode and mode-destination models and day pattern  models. Before running the preday to generate the activity schedules of each agent, we need to pre-compute logsums for those agents from these models. The logsums of an agent are later used to generate an activtiy schedule for the agent. Logsum computation is not required every time we run preday; it is required only if there are 
 * changes in population data or
 * changes in the skim matrices and zone-to-zone travel times data or
 * change of parameter values in models from which logsums are computed 
@@ -58,7 +58,7 @@ In **simrun_MidTerm.xml**,
 
 
 
-After setting the above configurations, the binary can be executed to generate the activity schedule for each individual in the population. The activity schedules are written to `activity_schedule` csv file. This file is in the same format as the database [table](https://github.com/smart-fm/simmobility/wiki/Day-activity-schedule).
+After setting the above configurations, the binary can be executed to generate the activity schedule for each individual in the population. The activity schedules are written to `activity_schedule` csv file. This file is in the same format as the database [table](https://github.com/yithan-smart/testing-dev01/wiki/Day-activity-schedule).
 
 
 #### load_das()
@@ -128,14 +128,14 @@ In **simrun_MidTerm.xml**,
   * set the path to the lua scripts and the names of the scripts to use in `model_scripts` under `supply` section
 
 **NOTE**  
-  1. There are a whole bunch of other configurations available in simrun_MidTerm.xml which are explained in detail [here](https://github.com/smart-fm/simmobility/wiki/Mid-Term-Configuration)
+  1. There are a whole bunch of other configurations available in simrun_MidTerm.xml which are explained in detail [here](https://github.com/yithan-smart/testing-dev01/wiki/Mid-Term-Configuration)
 
-The mid-term binary can be executed after the above configurations are set. A few output files are produced from supply. They are explained in detail [here](https://github.com/smart-fm/simmobility/wiki/Mid-Term-Output#within-day). 
+The mid-term binary can be executed after the above configurations are set. A few output files are produced from supply. They are explained in detail [here](https://github.com/yithan-smart/testing-dev01/wiki/Mid-Term-Output#within-day). 
 
-[Step-by-step guide to run SimMobility-MT](https://github.com/smart-fm/simmobility/wiki/Step-by-step-guide-to-run-SimMobilityMT)
+[Step-by-step guide to run SimMobility-MT](https://github.com/yithan-smart/testing-dev01/wiki/Step-by-step-guide-to-run-SimMobilityMT)
 
 #### withinday feedback
-There are a couple of internal supply to withinday feedbacks after every 24 hour run of withinday and supply. The  travel times of links and statistics pertinent to PT modes are fed back into respective database tables to guide route choices in subsequent withinday simulations. The link travel time feedback helps in the route choice selection by nudging the agents to choose faster routes based on the result of the previous iteration. This feedback can be enabled using the `link_travel_time` tag in `simrun_Midterm.xml` More detailed explanation on this is available [here](https://github.com/smart-fm/simmobility/wiki/Withinday-feedback-tables)
+There are a couple of internal supply to withinday feedbacks after every 24 hour run of withinday and supply. The  travel times of links and statistics pertinent to PT modes are fed back into respective database tables to guide route choices in subsequent withinday simulations. The link travel time feedback helps in the route choice selection by nudging the agents to choose faster routes based on the result of the previous iteration. This feedback can be enabled using the `link_travel_time` tag in `simrun_Midterm.xml` More detailed explanation on this is available [here](https://github.com/yithan-smart/testing-dev01/wiki/Withinday-feedback-tables)
 
 ### 6. Preday feedback (day-to-day learning)
 After running the withinday and supply, its travel time outputs are aggregated into zonal level and are used to update travel times and costs in the skim matrices. These updated skim matrices are then used by preday to generate the activity schedules for another day. This feedback can be enabled using the `subtrip_metrics` in `simrun_Midterm.xml`

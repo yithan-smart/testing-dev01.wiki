@@ -69,7 +69,7 @@ You have the following configurations available:
         * public_transit enabled="false"/
      * Under _simulation.xml_:
           * pax enabled="false"/
-* You can define the industry type of establishments that make the vehicles available in the [_for_hire_](https://github.com/smart-fm/simmobility/wiki/Pre-Day---Carrier-Operations-Planning ) module. SSIC codes range from 1 to 43 and can be found in Table 5.1.2 of the [LT working-document](https://www.dropbox.com/s/3xl2iobr5oz5fo3/SimMobilityFreight_LT.docx?dl=0). For the Singapore simulation with the current (Dec 2017) vehicle population, We use the following set: _"12,25,26,27,28,29,30"_.(under _simrun_MidTerm.xml_) 
+* You can define the industry type of establishments that make the vehicles available in the [_for_hire_](https://github.com/yithan-smart/testing-dev01/wiki/Pre-Day---Carrier-Operations-Planning ) module. SSIC codes range from 1 to 43 and can be found in Table 5.1.2 of the [LT working-document](https://www.dropbox.com/s/3xl2iobr5oz5fo3/SimMobilityFreight_LT.docx?dl=0). For the Singapore simulation with the current (Dec 2017) vehicle population, We use the following set: _"12,25,26,27,28,29,30"_.(under _simrun_MidTerm.xml_) 
 
 ## **Within-day**
 

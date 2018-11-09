@@ -19,8 +19,8 @@ The `Driver` class stores information about the driver, such as the reaction tim
 
 The `DriverMovement` class is responsible for capturing the driver's decisions and the corresponding movements of the vehicle. In this class, the initialisation mainly involves deciding the route to be taken. As mentioned above, it is done through the `frame_init()` method. In the `frame_tick()` method, the driver performs the following tasks:
 * _Look_ for the nearby vehicles
-* Decide whether to change lanes or stay in the current lane using the [lane changing model](https://github.com/smart-fm/simmobility/wiki/6.-LaneChangingModels)
-* Decide whether to accelerate or decelerate based on the [car-following](https://github.com/smart-fm/simmobility/wiki/5.-AccelerationModel) & [intersection driving](https://github.com/smart-fm/simmobility/wiki/7.-IntersectionBehavior) models
+* Decide whether to change lanes or stay in the current lane using the [lane changing model](https://github.com/yithan-smart/testing-dev01/wiki/6.-LaneChangingModels)
+* Decide whether to accelerate or decelerate based on the [car-following](https://github.com/yithan-smart/testing-dev01/wiki/5.-AccelerationModel) & [intersection driving](https://github.com/yithan-smart/testing-dev01/wiki/7.-IntersectionBehavior) models
 * Drive with the computed values of speed and acceleration
 
 The actual movement of the vehicle along the lane is the responsibility of the `DriverPathMover` class. It uses the lane poly-lines to guide the vehicle along the lane.

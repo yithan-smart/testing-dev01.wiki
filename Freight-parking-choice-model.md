@@ -14,7 +14,7 @@ Inputs can be broadly defined in three categories:
 | ﻿Attribute | Notation | Description | Variable values | Unit |
 | --- | --- | --- | --- |--- |
 | vehicle type | LGV | Maximum laden weight | 1,0 |  |
-| number of workers | N_WORKERS | driver plus number of number of helpers. Defined in pre-day and available in the FAS as detailed [here](https://github.com/smart-fm/simmobility/wiki/Pre-Day---Carrier-Operations-Planning).| 1, 2, 3 |  |
+| number of workers | N_WORKERS | driver plus number of number of helpers. Defined in pre-day and available in the FAS as detailed [here](https://github.com/yithan-smart/testing-dev01/wiki/Pre-Day---Carrier-Operations-Planning).| 1, 2, 3 |  |
 | parking duration | DURATION | Planned stop time, determined by the FAS table for a given destination ID | Continuous ≥0 | min. |
 | shipment volume | VOLUME | Volume of goods | Continuous ≥0 | m^3 |
 | cost | COST_LB, COST_CRP | Attribute of a parking location. Given a planned parking duration d of a vehicle, it returns the total amount of parking fee to be paid c. The total parking cost is described by four parameters (A, B, C, D). An example of parking cost function is: "A$ for first B minutes and C$ for each subsequent D minutes or part thereof". The total cost is therefore computed as follows: A + 1[d>B]\*⎡(d-B)/D⎤\*C ; where ⎡⎤ is the ceiling function, 1[x] is a binary variable taking value 1 whenever x is true and d is the parking duration. Examples of parking cost functions and relative parameters can be found in OneMotoring website. | Continuous ≥0 | SG$ |

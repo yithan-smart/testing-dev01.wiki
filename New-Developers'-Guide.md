@@ -86,7 +86,7 @@ sudo pip install crypto
 ```
 
 ## Getting SOCI from source (optional)
-You do not need to do this. If you know what you're doing or what I'm talking  about: click [here](https://github.com/smart-fm/simmobility/wiki/installing-soci-from-source)  
+You do not need to do this. If you know what you're doing or what I'm talking  about: click [here](https://github.com/yithan-smart/testing-dev01/wiki/installing-soci-from-source)  
 
 # Getting the SimMobility Source
 You will need git installed to retrieve the source and push your own updates to it. 
@@ -135,7 +135,7 @@ cmake ..
 ```
 where <simmobility> is the folder where you have SimMobility installed.
 
-_NOTE_: If you want to have a "Debug" version, in case you want to use some debug tool like [gdb](https://www.sourceware.org/gdb/), run `cmake -DCMAKE_BUILD_TYPE=Debug ..` instead of simply `cmake ..`. You find more info about how to debug SimMobility [here](https://github.com/smart-fm/simmobility/wiki/Debugging-SimMobility).
+_NOTE_: If you want to have a "Debug" version, in case you want to use some debug tool like [gdb](https://www.sourceware.org/gdb/), run `cmake -DCMAKE_BUILD_TYPE=Debug ..` instead of simply `cmake ..`. You find more info about how to debug SimMobility [here](https://github.com/yithan-smart/testing-dev01/wiki/Debugging-SimMobility).
 
 If everything is properly set, you should see a message like `Build files have been written to: <simmobility>/dev/Basic`. But some libraries may not be found. In this case, you will see a message like `Could NOT find <missing_package>`, instead. It may happen, for example, with `PostgreSQL` and `GLPK`. Installing them from their respective source code should solve the problem. The PostgreSQL version we suggest is 9.4. Whenever you want to re-try to create the make file, you should first run
 ```bash
@@ -265,7 +265,7 @@ After installing QT usgin:
 sudo apt-get install libqt4-dev qtcreator
 ```
 Please follow the instructions here:
-https://github.com/smart-fm/simmobility/wiki/Simulation-output-visualization
+https://github.com/yithan-smart/testing-dev01/wiki/Simulation-output-visualization
 ### Installing the Sim Mobility XML Library (optional)
 **NOTE: This functionality is broken at the moment**
 

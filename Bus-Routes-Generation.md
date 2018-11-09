@@ -9,25 +9,25 @@ The input tables in database.supply required for bus routes generation are liste
 
 _**Table name:** bus_stop_
 
-This bus_stop table ([data structure found here](https://github.com/smart-fm/simmobility/wiki/Supply-Schema))   stored geometry and characteristics of the bus stops, such as bus stop id, segment id, bus stop's name and others. 
+This bus_stop table ([data structure found here](https://github.com/yithan-smart/testing-dev01/wiki/Supply-Schema))   stored geometry and characteristics of the bus stops, such as bus stop id, segment id, bus stop's name and others. 
 
 **2. Sequence of Bus Stop**
 
 _**Table name:** pt_bus_stops_
 
-This pt_bus_stops table ([data structure found here](https://github.com/smart-fm/simmobility/wiki/Supply-Schema)) stored the list of sequence of bus stops for each bus line.
+This pt_bus_stops table ([data structure found here](https://github.com/yithan-smart/testing-dev01/wiki/Supply-Schema)) stored the list of sequence of bus stops for each bus line.
 
 **3. Frequency of bus dispatching** 
  
 _**Table name:** pt_bus_dispatch_freq_
 
-This pt_bus_dispatch_freq table ([data structure found here](https://github.com/smart-fm/simmobility/wiki/Supply-Schema)) stored the list of dispatching frequency for each bus lines.
+This pt_bus_dispatch_freq table ([data structure found here](https://github.com/yithan-smart/testing-dev01/wiki/Supply-Schema)) stored the list of dispatching frequency for each bus lines.
 
 **4. "dummy" Bus Routes**
  
 _**Table name:** pt_bus_routes_
 
-This pt_bus_dispatch_freq table ([data structure found here](https://github.com/smart-fm/simmobility/wiki/Supply-Schema)) will store the result of bus routes generation. However, it is required to provide dummy data for bus routes generation. How to prepare dummy bus routes table:
+This pt_bus_dispatch_freq table ([data structure found here](https://github.com/yithan-smart/testing-dev01/wiki/Supply-Schema)) will store the result of bus routes generation. However, it is required to provide dummy data for bus routes generation. How to prepare dummy bus routes table:
 
 * all bus line must included. Because it will generate bus routes for those bus line existing in this table.
 * set a random segment (must existed in supply.segment) as the first segment

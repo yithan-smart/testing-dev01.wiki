@@ -7,9 +7,9 @@ Mid term database consist of 4 schemas
 
 <a href="images/SimMobility_DB_Design2.jpg"><img src="images/SimMobility_DB_Design2.jpg"  height="200" width="300" ></a>
 
-### [Demand Schema](https://github.com/smart-fm/simmobility/wiki/Demand-Schema)
-### [Route choice schema](https://github.com/smart-fm/simmobility/wiki/Route-choice-schema)
-### [Supply schema](https://github.com/smart-fm/simmobility/wiki/Supply-Schema)
+### [Demand Schema](https://github.com/yithan-smart/testing-dev01/wiki/Demand-Schema)
+### [Route choice schema](https://github.com/yithan-smart/testing-dev01/wiki/Route-choice-schema)
+### [Supply schema](https://github.com/yithan-smart/testing-dev01/wiki/Supply-Schema)
 
 ## Create Database Schema (without data)
 

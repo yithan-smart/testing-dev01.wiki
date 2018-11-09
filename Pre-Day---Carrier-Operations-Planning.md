@@ -145,7 +145,7 @@ Once triggered this routine updates the vehicle "available time" based on the "m
 | --- | --- | --- |
 | fas | demand | hpc |
 
-Also, check: [Simulation Output (Freight specific)](https://github.com/smart-fm/simmobility/wiki/Simulation-Input-&-Output-(Freight-specific))
+Also, check: [Simulation Output (Freight specific)](https://github.com/yithan-smart/testing-dev01/wiki/Simulation-Input-&-Output-(Freight-specific))
 
 # **More info**
 

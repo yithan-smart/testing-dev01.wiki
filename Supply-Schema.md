@@ -211,7 +211,7 @@ This table contains the information related to the geometry and characteristics 
 | status      | status (operational or non-operational )                                           |
 | terminal    | whether a terminal bus stop (0 - not bus terminal; 1 - is bus terminal)                                    |
 | length    | the length of bus stops bay                                           |
-| section_offset| the distance of bus stops from the starting of segment (in meters). Please refer to [Computation of Bus Stop's offset](https://github.com/smart-fm/simmobility/wiki/Computation-of-Bus-Stop's-Offset).                                            |
+| section_offset| the distance of bus stops from the starting of segment (in meters). Please refer to [Computation of Bus Stop's offset](https://github.com/yithan-smart/testing-dev01/wiki/Computation-of-Bus-Stop's-Offset).                                            |
 | tags    | any additional info                                           |
 | reverse_section    | (For Bus Terminal Only) the opposite segment of "section_id"                                           |
 | terminal_node    | (For Bus Terminal Only) node id which is sink node of "section_id" and source node of "reverse_section" |

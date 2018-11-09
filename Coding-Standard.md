@@ -310,7 +310,7 @@ When including C system libraries, prefer the syntax **#include &lt;cmath&gt;** 
 
 ## Repository Conventions 
 ### Using Distributed Version Control 
-Every developer in the team must be familiar with [Git and our code review process] (https://github.com/smart-fm/simmobility/wiki/Git-and-Code-Review). Git distinguishes between the **local** repository on your computer, and the **shared** repository on the server. Make sure you understand the difference, or the following guidelines will not make much sense.
+Every developer in the team must be familiar with [Git and our code review process] (https://github.com/yithan-smart/testing-dev01/wiki/Git-and-Code-Review). Git distinguishes between the **local** repository on your computer, and the **shared** repository on the server. Make sure you understand the difference, or the following guidelines will not make much sense.
 
 ### Single-Purpose Commits; Stable Pushes 
 Each commit to your local repository should attempt to accomplish one single task **or less**. Do not lump all your changes into a single commit. Finally, once you are sure that your changes do not break existing code, push all your commits to the repository.

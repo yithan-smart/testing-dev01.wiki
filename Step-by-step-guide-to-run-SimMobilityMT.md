@@ -3,7 +3,7 @@ Here are the steps the user should follow to run SimMobilityMT.
 
 ### Configure and Run SimMobility Pre-day
 
-### [Validate SimMobility Pre-day output](https://github.com/smart-fm/simmobility/wiki/Pre-day-Output-Analysis)
+### [Validate SimMobility Pre-day output](https://github.com/yithan-smart/testing-dev01/wiki/Pre-day-Output-Analysis)
 
 Configure and Run SimMobility-MT Supply 
 ===========================================

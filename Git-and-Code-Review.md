@@ -35,7 +35,7 @@ When a feature has been developed and tested in a development branch, it has to 
 
   1. the developer of the feature creates pull request on github. **Pull request** is a request to the team to pull the new feature branch into the master branch.  
   2. the developer assigns a reviewer for the pull request. The reviewer is peer software engineer, preferably  one who is more senior or experienced than the developer who programmed the new feature. It is even better if the chosen reviewer is fairly familiar with the new feature.   
-  3. the assigned reviewer then goes through the changes/commits in the feature branch and reports his comments inline on github. The code reviewer must look for compliance to [code style](https://github.com/smart-fm/simmobility/wiki/Coding-Standard), presence of documentation comments, ways to improve the implemented code and report all findings to the developer. The reviewer must also make sure that the new features in the branch are documented adequately in the wiki. 
+  3. the assigned reviewer then goes through the changes/commits in the feature branch and reports his comments inline on github. The code reviewer must look for compliance to [code style](https://github.com/yithan-smart/testing-dev01/wiki/Coding-Standard), presence of documentation comments, ways to improve the implemented code and report all findings to the developer. The reviewer must also make sure that the new features in the branch are documented adequately in the wiki. 
   4. the developer then addresses each review comment, making pertinent changes if he accepts the comment or provide proper reasoning to the reviewer if he wants to defend his implementation against the comment.   
   5. after a few iterations of such reviewer-developer interaction, the reviewer gives a :+1: to the developer to merge his feature branch into master when he is satisfied with the code changes.  
   6. the developer merges his feature into master, deletes his feature branch right away and notifies the team that such a feature is in master now.  
@@ -58,7 +58,7 @@ When a feature has been developed and tested in a development branch, it has to 
 3. Notify the team about the feature merged into master
 
 # Code Style
-Every new developer who joins the SimMobility team must get familiar with our **[code style](https://github.com/smart-fm/simmobility/wiki/Coding-Standard)**.  
+Every new developer who joins the SimMobility team must get familiar with our **[code style](https://github.com/yithan-smart/testing-dev01/wiki/Coding-Standard)**.  
 Whenever possible, keep the code simple and readable. Code without **documentation comments** shall not be merged. You do not need to comment all fields or constructors or simple getters and setters, but when the code is not self explanatory you need to add extra comments to help other programmers understand your code. 
 
 Example:

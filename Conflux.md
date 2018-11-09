@@ -9,10 +9,10 @@ A conflux is both a data structure which stores person agents in the simulation 
 
 ### Data structure
 A conflux is a data structure centered on a node in the road network. All links which flow into the node belong to the conflux of that node.   
-![Conflux example](https://github.com/smart-fm/simmobility/wiki/images/Conflux.png)  
+![Conflux example](https://github.com/yithan-smart/testing-dev01/wiki/images/Conflux.png)  
 The diagram above shows an example of a conflux in a simple intersection. The conflux for the SimMobility node shown in the diagram includes only the links highlighted in yellow. These are the links which are immediately upstream to the conflux node.  
 
-![Four nodes and their confluxes (assuming left side driving)](https://github.com/smart-fm/simmobility/wiki/images/Confluxes.png) 
+![Four nodes and their confluxes (assuming left side driving)](https://github.com/yithan-smart/testing-dev01/wiki/images/Confluxes.png) 
 
 There are four connected confluxes c1-c4 shown in the diagram above as an example. Each conflux is shaded in a different colour. The diagram shows how two links representing the two directions of the same road belong to different adjacent confluxes.  
 
@@ -26,7 +26,7 @@ Each SegmentStats structure, in addition to the LaneStats corresponding to the l
 
 The conflux maintains for each of its links a container representing **virtual queue** of that link. The virtual queue contains the persons who want to enter the corresponding link from an upstream link. Instead of directly placing the person into the first segment of the next link, we attempt to place a person agent moving out of a link and intending to enter a downstream link is in the virtual of this downstream link in two cases:
 * the downstream link has not been processed yet in the current time step or
-* the downstream link is not managed by the same thread (it is not running in the same (Worker)[https://github.com/smart-fm/simmobility/wiki/Parallel-Framework] of the upstream link)
+* the downstream link is not managed by the same thread (it is not running in the same (Worker)[https://github.com/yithan-smart/testing-dev01/wiki/Parallel-Framework] of the upstream link)
 The insertion is possible only if there is _enough space in the virtual queue_ (see `Conflux::hasSpaceInVirtualQueue(..)`). To check this, we observe the flow rate of the first segment of the new link, and multiplying it by the frame tick duration we obtain the number of vehicles that can exit that segment in a frame tick. This is the upper bound to the number of vehicles we can insert in the virtual queue. This flow rate is an a-priori attribute of the segment, and it only changes in case of incidents (see `Conflux::insertIncident(..)`).
 If the insertion in the virtual queue is possible, it occurs in the function `pushBackOntoVirtualQueue(..)`. Eventually when all links of the network has been processed, all agents in all virtual queues are allowed to move into the corresponding links of the queue (`Conflux::processVirtualQueues(..)`). The number of persons that can be contained in the virtual queue is bounded by the number of persons that can be accepted by the first segment of that link in that tick. Virtual queues are essential to ensure the correctness of supply simulations.   
 

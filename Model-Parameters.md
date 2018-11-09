@@ -1,2 +1,2 @@
-### [Short-term](https://github.com/smart-fm/simmobility/wiki/Short-Term-Parameters) 
-### [Mid-term](https://github.com/smart-fm/simmobility/wiki/Mid-Term-Parameters)
+### [Short-term](https://github.com/yithan-smart/testing-dev01/wiki/Short-Term-Parameters) 
+### [Mid-term](https://github.com/yithan-smart/testing-dev01/wiki/Mid-Term-Parameters)

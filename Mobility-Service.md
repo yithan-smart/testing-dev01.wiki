@@ -8,7 +8,7 @@ The following video training sessions are available:
 
 [Documentation for "pricing and passenger choice" feature](https://docs.google.com/document/d/1MRliDWBekrNlxPWFpmKLGDH3jqcXRQcDBUqUWR72iBo/edit?usp=sharing)
 
-[Documentation for "how to configure controller"](https://github.com/smart-fm/simmobility/wiki/Configuration-and-data-preparation-for-Smart-Mobility-Controller)
+[Documentation for "how to configure controller"](https://github.com/yithan-smart/testing-dev01/wiki/Configuration-and-data-preparation-for-Smart-Mobility-Controller)
 
 ## Introduction
 A Mobility Service is a service provided by an organization (either public or private) satisfying trip requests from users. There may be different mobility services running in parallel, e.g. taxi service, Uber, Lyft, ..., each one associated with a `MobilityServiceController`. A single user may have access to different services at the same time and can choose on a trip-base. Actual trips are carried out by drivers. A driver may join different services at the same time and is thus able to receive communication from any of them. Note that, in case of Autonomous Cars (AVs), we assume that the driver is a robot. When a `MobilityServiceDriver` is created, she does nothing until she sends a `joinMsg` to one or more service controllers and receives the related confirmations.
@@ -158,7 +158,7 @@ A `Schedule` is a sequence of `ScheduleItems`, each being a command that the con
 * `GoToPark` [not important now]: the controller wants the user to go to a specific node and park there. If a station id is specified, the driver will park at the station. Otherwise, she will park on the street. This schedule item may be used, for example, to implement fleet rebalancing.
 
 ## Rebalancing
-Rebalancing means directing vehicles that are in the [available state](https://github.com/smart-fm/simmobility/wiki/Mobility-Service#driver-status) to a specific area of the network, in order to anticipate future trips requests that are predicted to come from there. In an OnHail service, each single driver decides where to go based on his experience. In an OnCall service the same may happen but the controller can as well instruct drivers where to go when they are available.
+Rebalancing means directing vehicles that are in the [available state](https://github.com/yithan-smart/testing-dev01/wiki/Mobility-Service#driver-status) to a specific area of the network, in order to anticipate future trips requests that are predicted to come from there. In an OnHail service, each single driver decides where to go based on his experience. In an OnCall service the same may happen but the controller can as well instruct drivers where to go when they are available.
 In this section, we only describe rebalancing mechanisms handled by the controller. We have different possibilities:
 * _Reactive probabilistic rebalancing_: every time the controller receives a trip request, not only it sends a driver to pick up the user, but also send, with a specified probability, say 50%, a `CruiseTAZ` ScheduleItem to a driver, randomly selected amongst the available.
 * _Prediction based rebalancing_: a prediction mechanism provides the zones in which many requests are expected to come and the controller sends proactively `CruiseTAZ` messages to some drivers to move them in those zones.
@@ -252,11 +252,11 @@ When creating a new controller, you must do the following things:
 * Pickup/Drop-off at the bus stop
 * Vehicle capacity (for supply and for controller)
 
-For L2NIC 3B project some of the above functionalities are required for urgent basis. Please check the [timeline](https://github.com/smart-fm/simmobility/wiki/L2NIC-3b-Time_LINE)
+For L2NIC 3B project some of the above functionalities are required for urgent basis. Please check the [timeline](https://github.com/yithan-smart/testing-dev01/wiki/L2NIC-3b-Time_LINE)
 # Input-Output
 ## Input for Controller Type
 
-Please refer [here](https://github.com/smart-fm/simmobility/wiki/Run-Config-with-SMC) for complete input configuration.
+Please refer [here](https://github.com/yithan-smart/testing-dev01/wiki/Run-Config-with-SMC) for complete input configuration.
 
 ## Output
 At the end of the simulation we will find a `controller.log` which contains detailed text depicting the workings of the mobility services in the simulation. However, after running `controller_create_csv.py`, a file named `mobilityService.csv` will be created, with a row for each trip request with the following columns:

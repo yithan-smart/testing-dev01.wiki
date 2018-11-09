@@ -15,7 +15,7 @@
 As part of the SimMobility project, Public Transport was modeled. The following are the two key aspects of modelling Public Transport.    
 Demand: Modelling all the trips that take place on public transport   
 Supply: Modelling the movement of Public Transport vehicles on the network   
-This section provides the technical specification for modelling the demand of public transport. There is a similar document for modelling the [supply of public transport] (https://github.com/smart-fm/simmobility/wiki/Technical-Specification---Public-Transit-Supply). This also contains a section indicating the interaction between the supply and demand simulations.    
+This section provides the technical specification for modelling the demand of public transport. There is a similar document for modelling the [supply of public transport] (https://github.com/yithan-smart/testing-dev01/wiki/Technical-Specification---Public-Transit-Supply). This also contains a section indicating the interaction between the supply and demand simulations.    
 The purpose of the technical specification is to explain the key concepts and models in modelling transport demand to a sufficient level that:    
 - A software programmer is able to code without having to ask too many additional questions.   
 - The modeller is able to verify that what is being coded is what is required.   

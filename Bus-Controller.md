@@ -22,7 +22,7 @@ The  structure of bus stops table as following, this table will define the list 
 
 **pt_bus_routes**
 
-(_Please refer [here](https://github.com/smart-fm/simmobility/wiki/Bus-Routes-Generation) if you want to generate bus routes_)<br>
+(_Please refer [here](https://github.com/yithan-smart/testing-dev01/wiki/Bus-Routes-Generation) if you want to generate bus routes_)<br>
 The structure of bus routes table as following, this table will define the list of bus routes along which bus will move forward:
 
 |column|data type|explanation|

@@ -112,4 +112,4 @@ This section contains the settings for simulation start time, run time, warm up 
      <property key="driver_behaviour_file" value="data/driver_behavior_model/driver_param.xml"/>             
 </generic_props>       
 ```   
-The `driver_behaviour_file` parameter specifies the location of the file which holds the driver behaviour parameter settings. This file is explained in detail in the [Parameter] (https://github.com/smart-fm/simmobility/wiki/Short-Term-Parameters) section. 
+The `driver_behaviour_file` parameter specifies the location of the file which holds the driver behaviour parameter settings. This file is explained in detail in the [Parameter] (https://github.com/yithan-smart/testing-dev01/wiki/Short-Term-Parameters) section. 

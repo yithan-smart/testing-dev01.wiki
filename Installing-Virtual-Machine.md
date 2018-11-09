@@ -1,4 +1,4 @@
-The SimMobility installation instructions under the [New Developer's Guide](https://github.com/smart-fm/simmobility/wiki/New-Developers'-Guide) apply to a system running Linux.
+The SimMobility installation instructions under the [New Developer's Guide](https://github.com/yithan-smart/testing-dev01/wiki/New-Developers'-Guide) apply to a system running Linux.
 
 If you are running a Windows OS, and wish to install an Ubuntu virtual machine, these instructions are for you.
 

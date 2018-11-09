@@ -1,10 +1,10 @@
 ### Pre-Day    
-Mid-term preday has two modes of execution - logsum and simulation. All necessary logsums from preday choice models are pre-computed in the logsum mode. The simulation mode uses these pre-computed logsums as it iterates through the system of choice models to build an [activity schedule](https://github.com/smart-fm/simmobility/wiki/Day-activity-schedule) for each individual in the population. The procedure to switch between these two modes is explained [here](https://github.com/smart-fm/simmobility/wiki/Mid-Term-Configuration#preday). The outputs produced by each of the two modes are listed below. 
+Mid-term preday has two modes of execution - logsum and simulation. All necessary logsums from preday choice models are pre-computed in the logsum mode. The simulation mode uses these pre-computed logsums as it iterates through the system of choice models to build an [activity schedule](https://github.com/yithan-smart/testing-dev01/wiki/Day-activity-schedule) for each individual in the population. The procedure to switch between these two modes is explained [here](https://github.com/yithan-smart/testing-dev01/wiki/Mid-Term-Configuration#preday). The outputs produced by each of the two modes are listed below. 
 #### **logsum mode**
-The [logsums](https://github.com/smart-fm/simmobility/wiki/Logsums) generated from the preday logsum computation mode are directly updated in the database logsum table specified in the configuration.  
+The [logsums](https://github.com/yithan-smart/testing-dev01/wiki/Logsums) generated from the preday logsum computation mode are directly updated in the database logsum table specified in the configuration.  
 #### **simulation mode**
 ##### Activity Schedule   
-The [activity schedules](https://github.com/smart-fm/simmobility/wiki/Day-activity-schedule) generated from preday is written to a CSV file. The CSV file is in the exact same format as the columns in the day activity schedule database table but devoid of the unique record identifier (pid column). This csv file has to be imported into the simmobility database before proceeding to pathset generation and withinday+supply simulations.  
+The [activity schedules](https://github.com/yithan-smart/testing-dev01/wiki/Day-activity-schedule) generated from preday is written to a CSV file. The CSV file is in the exact same format as the columns in the day activity schedule database table but devoid of the unique record identifier (pid column). This csv file has to be imported into the simmobility database before proceeding to pathset generation and withinday+supply simulations.  
     
 ### Within-Day 
 Withinday has two modes of execution: pathset generation mode and normal simulation mode. Details about the former can be found in the [corresponding page](Pathset-generation).   
@@ -16,7 +16,7 @@ Gives [segment](SimMobility-road-network) level and [link](SimMobility-road-netw
 1. String "seg" to indicate segment level output
 2. Update interval of supply simulation for which current line of output was written.
 3. Road segment id.
-4. Stats number in the segment. In SimMobility Mid-term, every road segment has at least one [SegmentStats] (https://github.com/smart-fm/simmobility/wiki/Conflux#data-structure).  Wherever there is a possible queuing point on the road segment, it is split into segment stats. For example, if there is a bus-stop in the segment, the buses would queue up there to serve the stop. So we split at the bus-stop location and create multiple segments stats for the same segment. This field gives the index of the stats within the original segment.
+4. Stats number in the segment. In SimMobility Mid-term, every road segment has at least one [SegmentStats] (https://github.com/yithan-smart/testing-dev01/wiki/Conflux#data-structure).  Wherever there is a possible queuing point on the road segment, it is split into segment stats. For example, if there is a bus-stop in the segment, the buses would queue up there to serve the stop. So we split at the bus-stop location and create multiple segments stats for the same segment. This field gives the index of the stats within the original segment.
 5. Speed of the segmentstats that is computed based on density at the end of the update interval, (units: meter/second)
 6. Segment flow -number of vehicles moving out from segment.
 7. Density of segmentstats. (units: vehicles/lane-km for the full segment)

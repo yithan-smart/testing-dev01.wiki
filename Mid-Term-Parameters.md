@@ -15,7 +15,7 @@ The SimMobility mid-term architecture comprises three interconnecting components
  
 **Day Pattern level**
 
-The pattern choice is a function of many types of household characteristics and personal demographic variables. It predict the occurrence of tours and intermediate stops. The occurrence is expressed as a binary variable (0 or 1+). Noticed that this model is the very first model of benchmark models, the only available information is personal and household characteristics.More details can be found in the the ***[Technical Report for Day Pattern Model](https://github.com/smart-fm/simmobility/wiki/images/specification_memo_dpd.pdf)***
+The pattern choice is a function of many types of household characteristics and personal demographic variables. It predict the occurrence of tours and intermediate stops. The occurrence is expressed as a binary variable (0 or 1+). Noticed that this model is the very first model of benchmark models, the only available information is personal and household characteristics.More details can be found in the the ***[Technical Report for Day Pattern Model](https://github.com/yithan-smart/testing-dev01/wiki/images/specification_memo_dpd.pdf)***
 
 
 **Binary model to predict if an individual travels or not (dpb.lua)**
@@ -38,7 +38,7 @@ Alternative-specific stop constants, person type, adult age group, adult gender/
 **Tour Level Models**
 
 The exact number of tour models will predict the exact number of tour for each of the tour purposes that has value 1 as predicted by day pattern model. There are four models in this section (work tour, education tour, shopping tour and
-other tour).Please refer to the ***[Technical Report for Exact Number of Tour Model](https://github.com/smart-fm/simmobility/wiki/images/specification_memo_exact%20num%20of%20tour.pdf)***
+other tour).Please refer to the ***[Technical Report for Exact Number of Tour Model](https://github.com/yithan-smart/testing-dev01/wiki/images/specification_memo_exact%20num%20of%20tour.pdf)***
 
 **Model for exact number of tours for education (nte.lua)**
 
@@ -66,11 +66,11 @@ Number of adults by gender per child, work at home, availability of car, motorcy
 **Usual/Unusual work place (tuw.lua)**
 
 This model will predicate whether an agent with an usual work location will go to usual work location or not for a particular work tour. It should be noted this choice is only for those that has a fixed work location. For those with out
-fixed work location, the choice is not necessary. The result of this model will determine if it is necessary to predicate work tour location. Please refer to the ***[Technical Report for Binary Choice Between Usual and Unusual Work Location](https://github.com/smart-fm/simmobility/wiki/images/specification_memo_tum.pdf)*** for more details.
+fixed work location, the choice is not necessary. The result of this model will determine if it is necessary to predicate work tour location. Please refer to the ***[Technical Report for Binary Choice Between Usual and Unusual Work Location](https://github.com/yithan-smart/testing-dev01/wiki/images/specification_memo_tum.pdf)*** for more details.
 
 **Mode choice for education tour (usual location) (tme.lua)**
 
-This model will predict the mode choice for education tour. Education tour can only be conducted by full time student (we have such constrains in day pattern model) and the destination has been given. It is only necessary to predict the mode. Please refer to the ***[Technical Report for Mode Choice for Education Tour](https://github.com/smart-fm/simmobility/wiki/images/specification_memo_tme.pdf)*** for more details.
+This model will predict the mode choice for education tour. Education tour can only be conducted by full time student (we have such constrains in day pattern model) and the destination has been given. It is only necessary to predict the mode. Please refer to the ***[Technical Report for Mode Choice for Education Tour](https://github.com/yithan-smart/testing-dev01/wiki/images/specification_memo_tme.pdf)*** for more details.
 
 **Mode choice for work tour to usual location (tmw.lua)**
 
@@ -78,7 +78,7 @@ This model will predict the mode choice for work tour to usual location. For eac
 
 **Mode and destination choice for work tour to unusual location (tmdw.lua)**
 
-This model will predict both mode and destination for work tours to unusual location. Basically Mode/Destination Choice model for work tour to unusual location, shopping tour, and other tour have the same specification and variables.Please refer to the ***[Technical Report for Mode and Destination Choice for Work Tour to Unusual Location](https://github.com/smart-fm/simmobility/wiki/images/specification_memo_tmdw.pdf)*** for more details.
+This model will predict both mode and destination for work tours to unusual location. Basically Mode/Destination Choice model for work tour to unusual location, shopping tour, and other tour have the same specification and variables.Please refer to the ***[Technical Report for Mode and Destination Choice for Work Tour to Unusual Location](https://github.com/yithan-smart/testing-dev01/wiki/images/specification_memo_tmdw.pdf)*** for more details.
 
 
 **Mode and destination choice for shopping tour (tmds.lua)**
@@ -113,7 +113,7 @@ Utility equations are expressed as functions of trigonometric functions and cons
 
 **Tour time of day for work tour (ttdw.lua)**
 
-Time of day model at tour level jointly predicts the arrival time and departure time for primary activity in a tour. To model time of day choice in the context of discrete choice model, time is divided into blocks. Please refer to the ***[Technical Report for Tour Time Of Day Model for Work Tour](https://github.com/smart-fm/simmobility/wiki/images/specification_memo_ttdw.pdf)*** for more details.
+Time of day model at tour level jointly predicts the arrival time and departure time for primary activity in a tour. To model time of day choice in the context of discrete choice model, time is divided into blocks. Please refer to the ***[Technical Report for Tour Time Of Day Model for Work Tour](https://github.com/yithan-smart/testing-dev01/wiki/images/specification_memo_ttdw.pdf)*** for more details.
 
 
 **Intermediate Stop Level**
@@ -122,28 +122,28 @@ Time of day model at tour level jointly predicts the arrival time and departure 
 
 A multinomial logit model that predicts if an individual will pursue an intermediate stop for work, education, shopping, others or no intermediate stop at all.
 
-The specification involves the inclusion of alternative-specific constants, constants for first, second and three plus stops in the inbound or outbound leg of the tour, constants for quitting in the first, second or two plus tours. Indicator variables for being female, driver, passenger, travel in a public transport in work tour, education tour, shopping tour, time window of first stop, second stop or 3 or more stops in the first or second leg of work, educational, shopping or other tours are also part of the utility equation. Distance to work, education, shopping and others are included in the expression. Variables indicating stops for the different tour types in the six discrete time intervals (7:00 A.M. to 9:30 A.M., 9:30 A.M. to 12:00 noon, 3:00 P.M. to 5:30 P.M., 5:30 P.M. to 7:30 P.M., 7:30 P.M. to 10:00 P.M. and 10:00 P.M. to 7:00 A.M.) are also part of the utility equation. Kindly refer to isg.lua, and the ***[Technical Report for Intermediate Stop Generation Model](https://github.com/smart-fm/simmobility/wiki/images/specification_memo_isg.pdf)***
+The specification involves the inclusion of alternative-specific constants, constants for first, second and three plus stops in the inbound or outbound leg of the tour, constants for quitting in the first, second or two plus tours. Indicator variables for being female, driver, passenger, travel in a public transport in work tour, education tour, shopping tour, time window of first stop, second stop or 3 or more stops in the first or second leg of work, educational, shopping or other tours are also part of the utility equation. Distance to work, education, shopping and others are included in the expression. Variables indicating stops for the different tour types in the six discrete time intervals (7:00 A.M. to 9:30 A.M., 9:30 A.M. to 12:00 noon, 3:00 P.M. to 5:30 P.M., 5:30 P.M. to 7:30 P.M., 7:30 P.M. to 10:00 P.M. and 10:00 P.M. to 7:00 A.M.) are also part of the utility equation. Kindly refer to isg.lua, and the ***[Technical Report for Intermediate Stop Generation Model](https://github.com/yithan-smart/testing-dev01/wiki/images/specification_memo_isg.pdf)***
 
 
 **Model to predict the Mode/destination choice for work tour to unusual location (imd.lua)**
 
 The multinomial logit model is used to predict the combined choice of mode and destination for a given work tour to an unusual location. The choices available will depend on the number of modes and destinations available. For example, for 'n' modes and 'm' destinations, the number of alternatives will be 'n * m'.
 
-Alternative-specific coefficients specific to modes are used in addition to the alternative-specific constants in this specification. The variables included in the model include travel cost, travel time, dummy variables for work and shopping, CBD Dummy, distance, zero cars, one or more cars, two or more cars, three or more cars, zero motorcycle, one or more motorcycles, two or more motorcycles, three or more motorcycles, gender. Please refer to imd.lua, and the ***[Technical Report for Mode/Destination Choice for Intermediate Stop Model](https://github.com/smart-fm/simmobility/wiki/images/specification_memo_imd.pdf)***
+Alternative-specific coefficients specific to modes are used in addition to the alternative-specific constants in this specification. The variables included in the model include travel cost, travel time, dummy variables for work and shopping, CBD Dummy, distance, zero cars, one or more cars, two or more cars, three or more cars, zero motorcycle, one or more motorcycles, two or more motorcycles, three or more motorcycles, gender. Please refer to imd.lua, and the ***[Technical Report for Mode/Destination Choice for Intermediate Stop Model](https://github.com/yithan-smart/testing-dev01/wiki/images/specification_memo_imd.pdf)***
 
 
 **Model for intermediate stop time of day (itd.lua)**
 
 Time-of-day model at the stop level is a single model, applied to stops in both half tours, that predicts the arrival or departure time of stops. This model predicts one time point, which could be the departure time or arrival time depending on whether the stop is in the inbound or outbound half-tour. For stops in the first half-tour, departure time is known (departure time equals arrival time of the next stop or tour primary activity, minus travel time), making it necessary to only predict arrival time. Similar logic could be applied to predict only departure time for second half-tour. 48 30-minute time blocks are considered. For stops in the first half-tour, available alternatives are bound by the time of arrival at home from the previous tour and departure time of current stop. For stops in the second half-tour, available alternatives are bounded by arrival time of the current stop and the end of day. Multinomial logit model is used for predicting it. 
 
-Utility equations are expressed as functions of trigonometric functions, constants and income. Please refer to itd.lua, and the ***[Technical Report for Intermediate Stop Tour Time Of Day Model](https://github.com/smart-fm/simmobility/wiki/images/specification_memo_itd.pdf)***
+Utility equations are expressed as functions of trigonometric functions, constants and income. Please refer to itd.lua, and the ***[Technical Report for Intermediate Stop Tour Time Of Day Model](https://github.com/yithan-smart/testing-dev01/wiki/images/specification_memo_itd.pdf)***
 
 
 
 ### Within-Day Models
 
 The within-day module of the mid-term simulator is designed to simulate travelers’ various decision making processes before and during their trips. It has two modes of operation. 
-* The [pathset generation mode](https://github.com/smart-fm/simmobility/wiki/Pathset-generation-how-to), in which, for every Origin-Destination pair involved in the travelers' trips, a set of available paths connecting the origin to the destination is computed. 
+* The [pathset generation mode](https://github.com/yithan-smart/testing-dev01/wiki/Pathset-generation-how-to), in which, for every Origin-Destination pair involved in the travelers' trips, a set of available paths connecting the origin to the destination is computed. 
 * The __within day normal simulation__, where the travelers choose their paths among the available ones and the actual movement trajectories are simulated. 
 
 The within-day module is an event driven system, where all the behavior models are triggered by assorted events. From the traveler’s perspective, the simulation flow is driven by a cycle called within-day simulation cycle, which is divided into two distinct states: performing activity and undertaking a trip. When a traveler is performing an activity, incoming events are handled by corresponding pre-trip behavior models; while when a traveler is undertaking a trip, events are handled by en-route behavior models.

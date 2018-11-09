@@ -1,17 +1,17 @@
-SimMobilityST requires a detailed representation of the road network. The details about the various components of the road network can be found [here](https://github.com/smart-fm/simmobility/wiki/SimMobility-road-network). The network components can be supplied in one of the following two ways:
+SimMobilityST requires a detailed representation of the road network. The details about the various components of the road network can be found [here](https://github.com/yithan-smart/testing-dev01/wiki/SimMobility-road-network). The network components can be supplied in one of the following two ways:
 * Database
 * XML file  
 
 >Note: Providing the network as input through XML files is yet to be implemented   
 
 ## How to supply the network through the database   
-1. Open the [common settings configuration file](https://github.com/smart-fm/simmobility/wiki/Short-Term-Configuration#simulationxml)  
+1. Open the [common settings configuration file](https://github.com/yithan-smart/testing-dev01/wiki/Short-Term-Configuration#simulationxml)  
 
 2. Ensure that the `databases` and `credentials` sections contain the necessary information to connect to the database containing the road network components.  
    
-   >Note: Information on the `databases` and `credentials` section can be found [here](https://github.com/smart-fm/simmobility/wiki/Short-Term-Configuration#simulationxml)
+   >Note: Information on the `databases` and `credentials` section can be found [here](https://github.com/yithan-smart/testing-dev01/wiki/Short-Term-Configuration#simulationxml)
 
-3. Open the [short-term specific configuration file](https://github.com/smart-fm/simmobility/wiki/Short-Term-Configuration#simrun_shorttermxml)
+3. Open the [short-term specific configuration file](https://github.com/yithan-smart/testing-dev01/wiki/Short-Term-Configuration#simrun_shorttermxml)
 
 4. In the `db_proc_groups` tag, define the the procedure mapping as 
    
@@ -37,7 +37,7 @@ SimMobilityST requires a detailed representation of the road network. The detail
    | Lane Poly-lines | `<mapping name="lane_polylines" procedure="<procedure_name_for_lane_polylines>"/>` |
    | Lane Connectors | `<mapping name="lane_connectors" procedure="<procedure_name_for_lane_connectors>"/>` |
 
-6. If you are executing SimMobilityST with [public transit enabled](https://github.com/smart-fm/simmobility/wiki/Public-Transit-in-SimMobility), you need to add the following additional mappings
+6. If you are executing SimMobilityST with [public transit enabled](https://github.com/yithan-smart/testing-dev01/wiki/Public-Transit-in-SimMobility), you need to add the following additional mappings
 
    | Network Component | Mapping |
    | :--- | :--- |
@@ -59,7 +59,7 @@ SimMobilityST requires a detailed representation of the road network. The detail
 ## How to supply the network through XML files:
 >Note: This feature is yet to be implemented  
 
-1. Open the [short-term specific configuration file](https://github.com/smart-fm/simmobility/wiki/Short-Term-Configuration#simrun_shorttermxml)
+1. Open the [short-term specific configuration file](https://github.com/yithan-smart/testing-dev01/wiki/Short-Term-Configuration#simrun_shorttermxml)
 
 2. Update the `network` tag as shown below
 

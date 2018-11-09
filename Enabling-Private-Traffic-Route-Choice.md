@@ -2,7 +2,7 @@
 A person who wants to travel from one location to another decides the route to be taken before embarking on the trip. This process of selecting the route between the origin and destination (OD) from a set of alternatives is known as _route choice_. The set of alternative routes between an OD pair is known as the _path-set_ for that OD. _Path-sets_ are a set of paths that are available for any given origin-destination pair. 
 
 ##Pathsets
-As it is fairly common for multiple agents to have the same origin and destination, the path-set for such agents will be the same. In order to avoid computing the same path-set for multiple agents, the path-set for all the trips in the simulation is pre-computed and stored in the database. For smaller sized networks, it may even be possible to pre-compute and store the path-set for all possible OD pairs. Path-set generation is explained [here](https://github.com/smart-fm/simmobility/wiki/Pathset-generation) 
+As it is fairly common for multiple agents to have the same origin and destination, the path-set for such agents will be the same. In order to avoid computing the same path-set for multiple agents, the path-set for all the trips in the simulation is pre-computed and stored in the database. For smaller sized networks, it may even be possible to pre-compute and store the path-set for all possible OD pairs. Path-set generation is explained [here](https://github.com/yithan-smart/testing-dev01/wiki/Pathset-generation) 
 
 ##Is Enabling Route Choice Mandatory?
 No!  
@@ -10,7 +10,7 @@ SimMobilityST has the capability to compute shortest paths (distance based) on t
 >Note: However, if public transit is enabled, enabling the route choice for public transit is mandatory
     
 ## Enabling Private Traffic Route Choice
-1. In the [short-term specific configuration file](https://github.com/smart-fm/simmobility/wiki/Short-Term-Configuration#simrun_shorttermxml), provide the location of the path-set configuration file  
+1. In the [short-term specific configuration file](https://github.com/yithan-smart/testing-dev01/wiki/Short-Term-Configuration#simrun_shorttermxml), provide the location of the path-set configuration file  
 `<path-set-config-file value = "private/pathset_config.xml"/>`  
 
 2. Add the following additional mappings in the `proc_map` being used. 
@@ -35,7 +35,7 @@ SimMobilityST has the capability to compute shortest paths (distance based) on t
    `<private_pathset enabled = "true" mode = "normal">`  
 
 ##Enabling Public Transit Route Choice
-1. In the [short-term specific configuration file](https://github.com/smart-fm/simmobility/wiki/Short-Term-Configuration#simrun_shorttermxml), ensure that public transit is enabled as shown below  
+1. In the [short-term specific configuration file](https://github.com/yithan-smart/testing-dev01/wiki/Short-Term-Configuration#simrun_shorttermxml), ensure that public transit is enabled as shown below  
    `<public_transit enabled="true"/>`
 
 2. Ensure that the location of the path-set configuration file is set correctly.  

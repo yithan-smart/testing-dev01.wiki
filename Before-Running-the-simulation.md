@@ -130,16 +130,16 @@ If the `public_transit` is not enabled then agents cannot do the PT route choice
 ```xml
 <busController enabled="true" busline_control_type="headway_based"/>
 ```
-If the busController is enabled then the buses will run as per their route and schedule. For more information please click [here](https://github.com/smart-fm/simmobility/wiki/Bus-Controller)
+If the busController is enabled then the buses will run as per their route and schedule. For more information please click [here](https://github.com/yithan-smart/testing-dev01/wiki/Bus-Controller)
 
 ```xml
  <generateBusRoutes enabled="false" />
 ```
-This configuration should be only true if the simulation is used to generate the bus routes. For more info about generating the bus route please click [here](https://github.com/smart-fm/simmobility/wiki/Bus-Routes-Generation).
+This configuration should be only true if the simulation is used to generate the bus routes. For more info about generating the bus route please click [here](https://github.com/yithan-smart/testing-dev01/wiki/Bus-Routes-Generation).
 
 ```xml
   <trainController enabled="true" train_control_type="moving_block">
 ```
-The above configuration will enables the trains to run in the simulation. For more information about train controller please click [here](https://github.com/smart-fm/simmobility/wiki/Train-Controller)
+The above configuration will enables the trains to run in the simulation. For more information about train controller please click [here](https://github.com/yithan-smart/testing-dev01/wiki/Train-Controller)
 
 _Rest of the configuration can be used as the default one._

@@ -3,7 +3,7 @@ During the simulation run the console will show the simulation run progress. Onc
 After the simulation run finish it will generate the following files<br>
 `csv` files(if they are enable in the config file) and 
 <br>`log` files.<br><br>
-[**CSV Files**](https://github.com/smart-fm/simmobility/wiki/Mid-Term-Output)<br>
+[**CSV Files**](https://github.com/yithan-smart/testing-dev01/wiki/Mid-Term-Output)<br>
 `journeytime.csv`<br>
 `link_travel_time.csv`<br>
 `od_scenario.csv`<br>
@@ -24,7 +24,7 @@ After the simulation run finish it will generate the following files<br>
 
 Once the output is generated the following verification can be done:<br>
 
-1. Run [DynaVis](https://github.com/smart-fm/simmobility/wiki/Simulation-output-visualization) with the `out.txt` file produced.
+1. Run [DynaVis](https://github.com/yithan-smart/testing-dev01/wiki/Simulation-output-visualization) with the `out.txt` file produced.
 
 2. SMS controller statistics can be verified by the python scripts in `/dev/tools/withinday-output-analysis` folder. Please refer to the `README` file in the folder for usage instructions.
 

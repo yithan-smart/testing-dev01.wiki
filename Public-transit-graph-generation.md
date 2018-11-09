@@ -1,10 +1,10 @@
-In the real world, when a traveler wants to commute by public transit to his trip destination, he does not plan his route on the road network. He plans in-terms of which bus-line or train-line he needs to take, which stop or station he must board and alight and where he may need to transfer. In other words, a public transit path is not the sequence of roads that starts at an origin location and leads to the destination. It is the sequence of access trip, public transit trip, transfers and egress trip. Apparently, [pathsets] (https://github.com/smart-fm/simmobility/wiki/Route-choice:-public-transit-and-private#pathsets) for public transit route choice cannot be generated from the road network graph. We need a different kind of graph for finding public transit paths which correctly realizes the concept. In SimMobility, we have modeled such a public transit (PT) graph.
+In the real world, when a traveler wants to commute by public transit to his trip destination, he does not plan his route on the road network. He plans in-terms of which bus-line or train-line he needs to take, which stop or station he must board and alight and where he may need to transfer. In other words, a public transit path is not the sequence of roads that starts at an origin location and leads to the destination. It is the sequence of access trip, public transit trip, transfers and egress trip. Apparently, [pathsets] (https://github.com/yithan-smart/testing-dev01/wiki/Route-choice:-public-transit-and-private#pathsets) for public transit route choice cannot be generated from the road network graph. We need a different kind of graph for finding public transit paths which correctly realizes the concept. In SimMobility, we have modeled such a public transit (PT) graph.
 
 ## PT graph
 A [graph] (https://en.wikipedia.org/wiki/Graph_(discrete_mathematics)) (in mathematical terms) contains a set of _vertices_ and a set of _edges_ connecting pairs of those vertices.  
 
 In our SimMobility PT graph, the **vertex set** consists of 
-* nodes from the [road network] (https://github.com/smart-fm/simmobility/wiki/SimMobility-road-network)
+* nodes from the [road network] (https://github.com/yithan-smart/testing-dev01/wiki/SimMobility-road-network)
 * bus stops in the network
 * train stations in the network.   
 
@@ -14,7 +14,7 @@ The **edge set** which connects pairs of these vertices can be categorized into 
 * **walk edge:** There is a walk edge connecting each node vertex to each bus-stop or train-stop vertex (and vice-versa) if the distance between the node and the PT stop is "walkable". These walk edges would represent the access and egress trips of PT paths. Similarly, there is a walk edge between every pair of PT (bus or train) stops that are at a "walkable" distance from one-another. These walk edges would represent the walk-transfers between those stops.
 * **SMS edge:** There is SMS edge connecting the node to train-stops within 5km, with default SMS speed 30km/h.      
 
-The full details of how the graph is constructed is explained [here] (https://github.com/smart-fm/simmobility/wiki/Public-Route-Choice-modeling). We have a R script, written in [R] (https://www.r-project.org/), to build this PT graph. This page explains the inputs and outputs of the program and the steps to run this program. 
+The full details of how the graph is constructed is explained [here] (https://github.com/yithan-smart/testing-dev01/wiki/Public-Route-Choice-modeling). We have a R script, written in [R] (https://www.r-project.org/), to build this PT graph. This page explains the inputs and outputs of the program and the steps to run this program. 
 
 ## inputs
 The R program takes 5 CSV files as inputs.

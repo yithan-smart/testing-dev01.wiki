@@ -30,7 +30,7 @@ Under the `proc_map` tag, mappings related to the road network and agent data is
 ``` xml
  <mapping name="trip_chains" procedure="get_trip_chains"/>
 ```
-The stored procedure mappings for road network is explained [here](https://github.com/smart-fm/simmobility/wiki/Specifying-the-Road-Network#how-to-supply-the-network-through-the-database)
+The stored procedure mappings for road network is explained [here](https://github.com/yithan-smart/testing-dev01/wiki/Specifying-the-Road-Network#how-to-supply-the-network-through-the-database)
    
 ### system:
 
@@ -95,7 +95,7 @@ The `network` specifies the location from where the road network is loaded.
 * `network_source`: Specify whether the road network is loaded from `database` or `xml` in `value` tag
 * `network_xml_file_input`: If the network is loaded from `xml`, specify the path of road network input file in the `value` tag
 * `network_xml_file_output`: If the network is loaded from `xml`, specify the file path where the network output is written in the `value` tag
-* `network_database`: If the network is loaded from `database`, specify the [database connection id](https://github.com/smart-fm/simmobility/wiki/Short-Term-Configuration#database-connections), [login credential id](https://github.com/smart-fm/simmobility/wiki/Short-Term-Configuration#database-login-credentials) and [procedure mappings](https://github.com/smart-fm/simmobility/wiki/Short-Term-Configuration#db_proc_groups) id in `database`, `credentials` and `proc_map` tags respectively
+* `network_database`: If the network is loaded from `database`, specify the [database connection id](https://github.com/yithan-smart/testing-dev01/wiki/Short-Term-Configuration#database-connections), [login credential id](https://github.com/yithan-smart/testing-dev01/wiki/Short-Term-Configuration#database-login-credentials) and [procedure mappings](https://github.com/yithan-smart/testing-dev01/wiki/Short-Term-Configuration#db_proc_groups) id in `database`, `credentials` and `proc_map` tags respectively
   
 #### generic_props:
 
@@ -124,7 +124,7 @@ This section contains the properties of different workgroups created in SimMobil
 ```
 
 * `count`: Specify the number of workers (threads) in this tag
-* `granularity`: Step size at which the workgroup is processed. This should be multiple of `base_granularity` defined in [simulation.xml](https://github.com/smart-fm/simmobility/wiki/Short-Term-Configuration#simulation)
+* `granularity`: Step size at which the workgroup is processed. This should be multiple of `base_granularity` defined in [simulation.xml](https://github.com/yithan-smart/testing-dev01/wiki/Short-Term-Configuration#simulation)
 
 ``` xml
 <workers>
@@ -218,7 +218,7 @@ Defines whether public transit is enabled. This means that a given person can co
 ```xml
 <public_transit enabled="true"/>  
 ```
-If enabled, stored procedures required for public transit route choice must be defined as shown [here](https://github.com/smart-fm/simmobility/wiki/Enabling-Private-Traffic-Route-Choice#enabling-public-transit-route-choice)
+If enabled, stored procedures required for public transit route choice must be defined as shown [here](https://github.com/yithan-smart/testing-dev01/wiki/Enabling-Private-Traffic-Route-Choice#enabling-public-transit-route-choice)
 
 ### path-set-config-file:
 
