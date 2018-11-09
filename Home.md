@@ -5,7 +5,7 @@
 
 ## Getting Started
 * Step-by-step guide for installation
-  - Minimum hardware requirement(@yithan)
+  - Minimum hardware requirements(https://github.com/yithan-smart/testing-dev01/wiki/Minimum-Hardware-Requirements)
   - [Database connection](https://github.com/yithan-smart/testing-dev01/wiki/Database-Connection)
   - [Download the Executable](https://github.com/yithan-smart/testing-dev01/wiki/Simmobility-Installation) OR [Download and Compile the source code](https://github.com/yithan-smart/testing-dev01/wiki/New-Developers'-Guide)
   - [Installation Instructions](https://github.com/yithan-smart/testing-dev01/wiki/Simmobility-Installation) 
