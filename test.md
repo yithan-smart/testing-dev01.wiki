@@ -10,7 +10,7 @@ Steps to create and connect to a new SimMobility Virtual City database:
   2. At the command prompt, navigation to the folder containing the downloaded demo data.
   3. Run the following command, 
   ```
-  *pg_restore -U postgres -h localhost -O -x <demo_data_filename> -d <new_DB_name>*
+  __pg_restore -U postgres -h localhost -O -x <demo_data_filename> -d <new_DB_name>__
   i.e. pg_restore -U postgres -h localhost -O -x simmobcity.archive.20190123 -d simmobcity
   ```
   
