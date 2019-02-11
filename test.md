@@ -8,7 +8,10 @@ Steps to create and connect to a new SimMobility Virtual City database:
 * Restore the database from the backup provided. 
  1. Create new empty DB (i.e. simmobcity) from pgAdmin
  2. At the command prompt, navigation to the folder containing the downloaded demo data.
- 3. Run the command `pg_restore -U postgres -h localhost -O -x simmobcity.archive.20190123 -d simmobcity`
+ 3. Run the following command
+```
+pg_restore -U postgres -h localhost -O -x simmobcity.archive.20190123 -d simmobcity`
+```
  Click [here](https://get.enterprisedb.com/docs/Tutorial_All_PP_pgAdmin_Backup_Restore.pdf?_ga=2.30056825.750144620.1537175572-939437605.1494992883) for step by step guide
 * Configure XML file
 Database connection is defined in the `simulation.xml` file
